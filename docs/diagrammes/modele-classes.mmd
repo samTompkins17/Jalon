@@ -9,6 +9,7 @@ classDiagram
     string motif_suspension
     string devise
     string logo_path
+    +parametre(string cle) mixed
   }
   class User {
     string nom
@@ -18,6 +19,11 @@ classDiagram
     string statut_activation
     bool est_super_admin
     bool est_transitaire_solo
+    +estAdministrateur() bool
+    +estSuperAdmin() bool
+    +peutGererEquipe() bool
+    +peutGererParametres() bool
+    +peutReculerJalon() bool
   }
   class Client {
     string code
@@ -25,9 +31,12 @@ classDiagram
     string fonction
     string email
     string telephone
+    decimal solde_du
+    decimal total_facture
   }
   class Regime {
     string libelle
+    +franchisePour(string ligne) int // franchise par ligne maritime, repli "*"
   }
   class JalonConfig {
     int ordre
@@ -43,6 +52,9 @@ classDiagram
     string ligne_maritime
     string navire
     date date_arrivee_prevue
+    int jalon
+    string jalon_suivant
+    int progression
   }
   class HistoriqueStatut {
     int jalon
@@ -54,11 +66,16 @@ classDiagram
     string chemin
     bool valide
     bool visible_client
+    +existeSurDisque() bool
   }
   class Conteneur {
     string numero
     string statut
     date fin_franchise
+    int jours_restants
+    string etat_franchise
+    string echeance
+    +estEnSurestarie() bool
   }
   class EvenementConteneur {
     string statut
@@ -73,6 +90,9 @@ classDiagram
     string statut
     decimal total_ttc
     date echeance
+    decimal montant_paye
+    decimal solde
+    +estEnRetard() bool
   }
   class FactureLigne {
     string designation
@@ -98,10 +118,15 @@ classDiagram
     string gravite
     string echeance
     bool lue
+    +marquerLue() void
+    +marquerNonLue() void
+    +scopeNonLues() void
+    +scopeCritiques() void
   }
   class Notification {
     string message
     bool lue
+    +scopeNonLues() void
   }
   class ParametreAgence {
     string cle
@@ -114,6 +139,9 @@ classDiagram
     string token
     datetime expires_at
     datetime accepted_at
+    string lien
+    string statut
+    +estExpiree() bool
   }
   class JournalActivite {
     string action
@@ -138,6 +166,7 @@ classDiagram
     string email
     datetime creneau_at
     string format
+    +libelleFormat() string
   }
 
   Agence "1" --> "*" User
