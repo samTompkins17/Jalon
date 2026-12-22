@@ -93,7 +93,7 @@ erDiagram
     int id PK
     int agence_id FK
     int transitaire_id FK
-    string code UK
+    string code UK "unique par agence"
     string nom
     string type
     string fonction
@@ -103,7 +103,8 @@ erDiagram
   }
   regimes {
     int id PK
-    string libelle
+    string code UK
+    string nom
   }
   jalons_config {
     int id PK
@@ -118,7 +119,7 @@ erDiagram
     int client_id FK
     int transitaire_id FK
     int regime_id FK
-    string reference UK
+    string reference UK "unique par agence"
     string code_suivi UK
     string ligne_maritime
     string navire
@@ -137,7 +138,9 @@ erDiagram
     int dossier_id FK
     int user_id FK
     int jalon
-    datetime date
+    int jalon_precedent
+    string action
+    date date_passage
     string commentaire
   }
   documents {
@@ -162,8 +165,10 @@ erDiagram
     int id PK
     int conteneur_id FK
     int user_id FK
-    string statut
-    datetime date
+    string type
+    string libelle
+    string description
+    date date_evenement
   }
   couts {
     int id PK
@@ -180,7 +185,7 @@ erDiagram
     int client_id FK
     int dossier_id FK
     int emise_par FK
-    string numero UK
+    string numero UK "unique par agence"
     date date_facture
     date date_echeance
     decimal sous_total
@@ -194,6 +199,8 @@ erDiagram
     int id PK
     int facture_id FK
     string designation
+    decimal quantite
+    decimal prix_unitaire
     decimal montant
   }
   paiements {
@@ -202,7 +209,7 @@ erDiagram
     int enregistre_par FK
     decimal montant
     string mode
-    datetime date
+    date date_paiement
     string reference
   }
   regimes_franchise {

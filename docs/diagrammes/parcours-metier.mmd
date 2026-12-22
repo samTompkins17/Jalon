@@ -4,7 +4,7 @@ flowchart TD
   subgraph A1["1 · ACCÈS À LA PLATEFORME"]
     direction TB
     solo["Transitaire solo : s'inscrit lui-même (nom, e-mail, agrément) → compte actif immédiatement"]
-    agence["Agence : envoie une demande d'accès → le super admin contacte → approuve → instance déployée → admin reçoit ses accès"]
+    agence["Agence : envoie une demande d'accès → le super admin contacte → approuve → agence créée → l'admin reçoit son invitation"]
     regleA1["Règle : le solo est autonome (self-service) ; l'agence passe par une validation humaine"]
     solo --> agence
     agence --> regleA1

@@ -3,7 +3,7 @@ flowchart LR
   subgraph saas["Mode SaaS : plateforme Jalon"]
     w1["Instance partagée<br/>transitaires solo"] --> d1[("MySQL partagée")]
   end
-  subgraph erp["Mode ERP : une instance par agence"]
+  subgraph erp["Mode ERP (cible) : une instance par agence"]
     w2["Agence A<br/>domaine propre"] --> d2[("MySQL A")]
     w3["Agence B<br/>domaine propre"] --> d3[("MySQL B")]
   end

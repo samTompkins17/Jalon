@@ -15,7 +15,7 @@ Sources [Mermaid](https://mermaid.js.org). Pour les visualiser :
 | [cas-utilisation.mmd](cas-utilisation.mmd) | Flux | Acteurs et cas d'utilisation avec relations `<<include>>` / `<<extend>>` |
 | [modele-classes.mmd](modele-classes.mmd) | Classes | Modèle orienté objet : attributs typés, méthodes métier, PK/FK/UK |
 | [modele-mcd.mmd](modele-mcd.mmd) | MCD | Modèle conceptuel simplifié (Merise) : notions métier, verbes et cardinalités `(0,1)`/`(1,N)` |
-| [modele-donnees.mmd](modele-donnees.mmd) | Entités | Schéma relationnel complet : 23 tables, cardinalités et clés |
+| [modele-donnees.mmd](modele-donnees.mmd) | Entités | Schéma relationnel complet : 24 tables, cardinalités et clés |
 
 ## Séquences
 

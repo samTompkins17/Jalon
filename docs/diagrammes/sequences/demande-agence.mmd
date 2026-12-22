@@ -5,15 +5,15 @@ sequenceDiagram
   participant D as Espace plateforme
   actor S as Super admin
   A->>F: Remplit la demande
-  F->>D: Crée la demande, statut nouvelle
+  F->>D: Crée la demande, statut en_attente
   S->>D: Consulte la file des demandes
-  S->>A: Contacte par e-mail ou WhatsApp, présente l’offre
-  D->>D: Statut contactée
-  alt L’agence accepte
-    S->>D: Statut acceptée
-    S->>S: Déploie l’instance, domaine et base, commande jalon:creer-agence
-    S->>A: Remet l’accès administrateur
+  S->>A: Contacte par e-mail ou WhatsApp, présente l'offre
+  alt La demande est approuvée
+    S->>D: Approuve la demande
+    D->>D: Crée l'agence et le compte administrateur, statut approuvee
+    D->>A: Envoie l'invitation par e-mail (valable 7 jours)
+    A->>D: Active le compte administrateur
     A->>A: Crée ses équipes et invite ses employés
-  else L’agence refuse
-    S->>D: Statut refusée, avec motif
+  else La demande est refusée
+    S->>D: Refuse la demande, statut refusee, motif facultatif
   end

@@ -1,8 +1,6 @@
 stateDiagram-v2
-  [*] --> nouvelle
-  nouvelle --> contactee
-  contactee --> acceptee
-  contactee --> refusee
-  nouvelle --> refusee
-  acceptee --> [*]
+  [*] --> en_attente
+  en_attente --> approuvee
+  en_attente --> refusee
+  approuvee --> [*]
   refusee --> [*]

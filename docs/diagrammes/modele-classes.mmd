@@ -51,7 +51,7 @@ classDiagram
     int id PK
     int agence_id FK
     int transitaire_id FK
-    string code UK
+    string code UK_par_agence
     string nom
     string fonction
     string email
@@ -90,6 +90,8 @@ classDiagram
 
   class Regime {
     int id PK
+    string code UK
+    string nom
     string libelle
     +franchisePour(string ligne) int
   }
@@ -106,7 +108,7 @@ classDiagram
     int client_id FK
     int transitaire_id FK
     int regime_id FK
-    string reference UK
+    string reference UK_par_agence
     string code_suivi UK
     string ligne_maritime
     string navire
@@ -128,7 +130,9 @@ classDiagram
     int dossier_id FK
     int user_id FK
     int jalon
-    datetime date
+    int jalon_precedent
+    string action
+    date date_passage
     string commentaire
   }
   class Document {
@@ -158,8 +162,10 @@ classDiagram
     int id PK
     int conteneur_id FK
     int user_id FK
-    string statut
-    datetime date
+    string type
+    string libelle
+    string description
+    date date_evenement
   }
   class Cout {
     int id PK
@@ -223,7 +229,7 @@ classDiagram
     int client_id FK
     int dossier_id FK
     int emise_par FK
-    string numero UK
+    string numero UK_par_agence
     date date_facture
     date date_echeance
     decimal sous_total
@@ -240,6 +246,8 @@ classDiagram
     int id PK
     int facture_id FK
     string designation
+    decimal quantite
+    decimal prix_unitaire
     decimal montant
   }
   class Paiement {
@@ -248,7 +256,7 @@ classDiagram
     int enregistre_par FK
     decimal montant
     string mode
-    datetime date
+    date date_paiement
     string reference
   }
 
@@ -286,7 +294,7 @@ classDiagram
   %% RELATIONS — ordre du parcours métier
   %% ============================================================
 
-  DemandeAgence "0..1" <-- "*" Agence : donne naissance à
+  DemandeAgence "0..1" <-- "0..1" Agence : donne naissance à
   Agence "1" --> "*" User : emploie
   Agence "1" --> "*" Client : a pour clients
   Agence "1" *-- "*" ParametreAgence
@@ -299,7 +307,7 @@ classDiagram
   Regime "1" --> "*" Dossier : régit
   Regime "1" *-- "*" RegimeFranchise : franchise par ligne
   Regime "1" *-- "*" DocumentRequisRegime : pièces exigées
-  JalonConfig "1" --> "9" Dossier : jalon atteint
+  JalonConfig "1" --> "0..*" Dossier : jalon atteint
   Dossier "1" *-- "*" HistoriqueStatut : 9 jalons tracés
   Dossier "1" *-- "*" Document : pièces jointes
   Dossier "1" *-- "*" Conteneur : conteneurs suivis
