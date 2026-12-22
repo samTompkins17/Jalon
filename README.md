@@ -90,7 +90,7 @@ npm run build                      # assets de production
 - `database/seeders` — jeu de données de démonstration
 - `PROGRESS.md` — journal d'avancement détaillé par lot
 - `PRODUCT.md` — cadre produit et engagements de marque
-- `docs/` — cahier des charges et fiche de projet
+- `docs/` — cahier des charges, fiche de projet et [diagrammes de conception](docs/diagrammes/README.md) (Mermaid)
 
 ## Licence
 
