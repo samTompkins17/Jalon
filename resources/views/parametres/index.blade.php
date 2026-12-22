@@ -128,7 +128,7 @@
             @endif
 
             @if ($section === 'jalons')
-                <x-carte titre="Workflow et jalons" sous-titre="Les neuf étapes du processus douanier de Lomé">
+                <x-carte titre="Workflow et jalons" sous-titre="Les neuf étapes du processus douanier">
                     <div class="grid gap-2">
                         @foreach ($jalons as $jalon)
                             <div class="ligne-info">
@@ -235,16 +235,54 @@
             @endif
 
             @if ($section === 'integrations')
-                <x-carte titre="Intégrations" sous-titre="Canaux de communication de l'agence">
-                    <div class="grid gap-2">
-                        <div class="ligne-info">
-                            <div class="min-w-0">
-                                <p class="titre">E-mail transactionnel</p>
-                                <p class="detail">Invitations, alertes de surestarie et réinitialisations. Journalisé en local.</p>
-                            </div>
-                            <x-badge variante="vert">Actif</x-badge>
+                <form method="POST" action="{{ route('parametres.update') }}" class="grid gap-5">
+                    @csrf
+                    @method('PUT')
+                    <input type="hidden" name="section" value="integrations">
+
+                    <x-carte titre="Envoi des e-mails" sous-titre="Adresse d'expédition des messages de votre espace">
+                        <div class="groupe-champs">
+                            <x-champ nom="mail_expediteur_adresse" label="Adresse d'expédition" type="email"
+                                     placeholder="contact@mon-agence.tg"
+                                     :valeur="$valeur('mail_expediteur_adresse')" />
+                            <x-champ nom="mail_expediteur_nom" label="Nom affiché"
+                                     :valeur="$valeur('mail_expediteur_nom', $agence->nom)" />
                         </div>
 
+                        <p class="aide mt-2 text-[12px] text-muted">
+                            Invitations, alertes de surestarie et réinitialisations partent avec cette adresse.
+                            Laissez l'adresse vide pour utiliser celle de la plateforme. Avec Gmail, l'adresse
+                            doit d'abord être autorisée comme alias d'envoi dans le compte.
+                        </p>
+                    </x-carte>
+
+                    <div class="flex flex-wrap gap-2">
+                        <x-bouton type="submit">Enregistrer les modifications</x-bouton>
+                    </div>
+                </form>
+
+                <form method="POST" action="{{ route('parametres.email-test') }}" class="grid gap-5">
+                    @csrf
+
+                    <x-carte titre="E-mail de test" sous-titre="Vérifiez l'envoi depuis votre espace">
+                        <div class="groupe-champs">
+                            <x-champ nom="destinataire" label="Destinataire" type="email" requis
+                                     :valeur="auth()->user()?->email" />
+                        </div>
+
+                        <p class="aide mt-2 text-[12px] text-muted">
+                            Le message part immédiatement avec la configuration SMTP de la plateforme et
+                            l'adresse d'expédition enregistrée ci-dessus.
+                        </p>
+                    </x-carte>
+
+                    <div class="flex flex-wrap gap-2">
+                        <x-bouton type="submit" variante="secondaire">Envoyer l'e-mail de test</x-bouton>
+                    </div>
+                </form>
+
+                <x-carte titre="Autres canaux" sous-titre="Communication avec les clients">
+                    <div class="grid gap-2">
                         <div class="ligne-info">
                             <div class="min-w-0">
                                 <p class="titre">WhatsApp Business</p>

@@ -11,8 +11,7 @@ use App\Models\Conteneur;
 use App\Models\Notification;
 use App\Models\ParametreAgence;
 use App\Models\User;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
+use App\Support\ExpediteurMail;
 
 /**
  * ALERTE SURESTARIE (priorité absolue).
@@ -130,8 +129,15 @@ class AlerteService
             }
 
             if ($canalEmail && $utilisateur->email) {
-                try {
-                    Mail::to($utilisateur->email)->send(new AlerteSurestarieMail($alerte, $utilisateur));
+                // Un expéditeur refusé par le SMTP bascule sur celui de la plateforme.
+                $envoye = ExpediteurMail::envoyer(
+                    fn () => new AlerteSurestarieMail($alerte, $utilisateur),
+                    $agence,
+                    $utilisateur->email,
+                    'alerte surestarie ('.$alerte->titre.')',
+                );
+
+                if ($envoye) {
                     Notification::firstOrCreate(
                         ['user_id' => $utilisateur->id, 'alerte_id' => $alerte->id, 'canal' => 'email'],
                         [
@@ -140,12 +146,6 @@ class AlerteService
                             'lien' => $lien,
                         ]
                     );
-                } catch (\Throwable $e) {
-                    Log::warning('Échec de l\'envoi de l\'alerte surestarie', [
-                        'alerte_id' => $alerte->id,
-                        'user_id' => $utilisateur->id,
-                        'erreur' => $e->getMessage(),
-                    ]);
                 }
             }
         }

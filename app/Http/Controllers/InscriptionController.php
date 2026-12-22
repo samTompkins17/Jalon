@@ -4,13 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Enums\RoleUtilisateur;
 use App\Enums\StatutActivation;
+use App\Mail\ConfirmationInscriptionMail;
 use App\Models\Agence;
 use App\Models\DemandeAgence;
 use App\Models\User;
+use App\Support\ExpediteurMail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -72,6 +75,8 @@ class InscriptionController extends Controller
         Auth::login($utilisateur);
         $request->session()->regenerate();
 
+        $this->envoyerConfirmation($utilisateur);
+
         return redirect()
             ->route('tableau-de-bord')
             ->with('succes', 'Votre espace est prêt. Bienvenue sur Jalon !');
@@ -109,6 +114,23 @@ class InscriptionController extends Controller
         return redirect()
             ->route('inscription', ['vous' => 'agence'])
             ->with('succes', 'Votre demande a été enregistrée. Un administrateur plateforme l’examinera et vous recevrez un e-mail après approbation.');
+    }
+
+    /** Envoie le lien de confirmation d'adresse au transitaire solo qui vient de s'inscrire. */
+    private function envoyerConfirmation(User $utilisateur): void
+    {
+        $lien = URL::temporarySignedRoute(
+            'email.confirmer',
+            now()->addHours(24),
+            ['utilisateur' => $utilisateur->id],
+        );
+
+        ExpediteurMail::envoyer(
+            fn () => new ConfirmationInscriptionMail($utilisateur, $lien),
+            $utilisateur->agence,
+            $utilisateur->email,
+            "confirmation d'inscription",
+        );
     }
 
     private function slugDisponible(string $nom): string

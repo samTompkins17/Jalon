@@ -1,66 +1,97 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
-
 <p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+  <img src="public/img/logo-jalon-clair.png" alt="Jalon" width="200">
 </p>
 
-## About Laravel
+<h1 align="center">Jalon</h1>
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+<p align="center">
+  ERP de suivi des dossiers de transit et de douane pour une agence portuaire de Lomé.
+</p>
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Jalon centralise les neuf jalons datés d'un dossier, les conteneurs et franchises,
+les documents requis par régime douanier, la facturation pro forma/définitive et le
+portail client public. Conçu comme projet académique / démo de soutenance, il sert
+aussi de vitrine commerciale.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Fonctionnalités
 
-## Learning Laravel
+- **Dossiers à jalons** — 9 étapes métier datées (arrivée port, franchise, ECTN, B/L…),
+  historique des statuts, passage de jalon avec condition et commentaire, code de suivi
+  public (`JL-2027-xxxx`, `K7M2-9QX4`).
+- **Conteneurs et franchises** — suivi au port / sorti / restitué, fin de franchise
+  calculée par régime, alertes J-2 / J-1 / J0 avec notifications.
+- **Documents** — pièces exigées par régime, téléversement, validation, visibilité
+  portail client.
+- **Clients** — répertoire, invitations d'accès au portail, archivage.
+- **Facturation** — pro forma et définitive, lignes dynamiques, TVA, remises,
+  paiements partiels, version imprimable/PDF.
+- **Équipe et permissions** — invitations par e-mail, rôles (administrateur,
+  transitaire, comptable), permissions détaillées par utilisateur.
+- **Portail client** — suivi sans compte via code, documents et factures en lecture
+  seule.
+- **Suivi public** — `/suivi/{code}` sans authentification.
+- **Espace super admin** (`/plateforme`) — demandes d'accès agences, suspension avec
+  motif, comptes, journal d'audit, traitement en lot, démos.
+- **Inscription** — transitaire solo en libre-service ; inscription agence via
+  demande de contact ; confirmation d'adresse e-mail par lien signé.
+- **Exports CSV** — dossiers, factures, clients, conteneurs, journal d'activité.
+- **Paramètres agence** — identité, transit, facturation, alertes, sécurité.
+- **Interface 100 % française**, thème clair/sombre, mobile-ready.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Stack technique
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+- **Backend** : PHP 8.2+, Laravel 12, Livewire 4, Blade
+- **Frontend** : Tailwind CSS 4 via Vite, Chart.js, police Instrument Sans embarquée
+- **Base de données** : MySQL
+- **PDF** : Dompdf (documents factures)
+- **Tests** : PHPUnit 11
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Installation
 
-## Laravel Sponsors
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+# configurer la base MySQL dans .env
+php artisan migrate:fresh --seed
+php artisan storage:link
+npm install && npm run build
+php artisan serve
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Pour la production, voir `.env.production.example`.
 
-### Premium Partners
+## Comptes de démonstration
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+Mot de passe : `password` pour tous les comptes.
 
-## Contributing
+| Compte | Rôle |
+| --- | --- |
+| `admin@jalon.tg` | Administrateur |
+| `agent@jalon.tg` | Transitaire |
+| `comptable@jalon.tg` | Comptable |
+| `client@jalon.tg` | Client (portail) |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Commandes utiles
 
-## Code of Conduct
+```bash
+php artisan migrate:fresh --seed   # base de démonstration
+php artisan jalon:alertes          # génération des alertes de franchise (planifiée à 07:00)
+php artisan test                   # tests
+npm run build                      # assets de production
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Structure
 
-## Security Vulnerabilities
+- `app/Http/Controllers` — contrôleurs (auth, dossiers, clients, facturation, portail, plateforme…)
+- `app/Services` — `ReferenceService`, `FranchiseService`, `AlerteService`, `FactureService`, `JournalService`
+- `app/Enums` — rôles, statuts, échéances, gravités d'alerte…
+- `resources/views` — vues Blade (espace agence, portail, vitrine publique, `/plateforme`)
+- `database/seeders` — jeu de données de démonstration
+- `PROGRESS.md` — journal d'avancement détaillé par lot
+- `PRODUCT.md` — cadre produit et engagements de marque
+- `docs/` — cahier des charges et fiche de projet
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Licence
 
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Projet académique — tous droits réservés.

@@ -5,7 +5,7 @@
     $jours = $conteneurUrgent?->jours_restants;
     $typeConteneur = $dossier->conteneurs->first()?->type ?? 'conteneur';
     $courtes = [1 => 'Créé', 2 => 'Docs', 3 => 'ECTN', 4 => 'Manif.', 5 => 'Décl.', 6 => 'Insp.', 7 => 'Droits', 8 => 'BAE', 9 => 'Livré'];
-    $lienSuivi = route('portail.tableau-de-bord', ['code' => $dossier->code_suivi]);
+    $lienSuivi = route('suivi', ['code' => $dossier->code_suivi]);
 @endphp
 
 <div class="grid gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
@@ -59,7 +59,7 @@
         </div>
 
         {{-- Processus des 9 jalons --}}
-        <x-carte etiquette="Processus douanier de Lomé" titre="Les 9 jalons">
+        <x-carte etiquette="Processus douanier" titre="Les 9 jalons">
             <x-slot:actions>
                 @if ($dossier->jalon_actuel < 9)
                     <x-bouton type="button" taille="petit" data-modale-ouvrir="#modale-jalon">

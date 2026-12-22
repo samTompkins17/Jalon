@@ -5,6 +5,7 @@ use App\Http\Controllers\AdministrationPlateformeController;
 use App\Http\Controllers\AlerteController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClientController;
+use App\Http\Controllers\ConfirmationEmailController;
 use App\Http\Controllers\ConteneurController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemoController;
@@ -33,7 +34,7 @@ Route::get('/', function () {
     }
 
     return $utilisateur->estSuperAdmin()
-        ? redirect()->route('plateforme.index')
+        ? redirect()->route('plateforme.tableau-de-bord')
         : redirect()->route('tableau-de-bord');
 });
 
@@ -73,6 +74,11 @@ Route::middleware('guest')->group(function () {
     Route::post('/invitation/{token}', [ActivationController::class, 'store'])->name('activation.store');
 });
 
+// Confirmation d'adresse e-mail (lien signé envoyé à l'inscription).
+Route::get('/confirmer-email/{utilisateur}', [ConfirmationEmailController::class, 'confirmer'])
+    ->middleware('signed')
+    ->name('email.confirmer');
+
 // Suivi public par code (sans compte).
 Route::get('/suivi/{code?}', [PortailController::class, 'suivi'])
     ->middleware('throttle:30,1')
@@ -87,10 +93,14 @@ Route::middleware(['auth', AdministrationPlateforme::class])
     ->name('plateforme.')
     ->group(function () {
         Route::get('/', [AdministrationPlateformeController::class, 'index'])->name('index');
+        Route::get('/tableau-de-bord', [AdministrationPlateformeController::class, 'tableauDeBord'])->name('tableau-de-bord');
+        Route::get('/comptes', [AdministrationPlateformeController::class, 'comptes'])->name('comptes');
+        Route::post('/demandes/lot', [AdministrationPlateformeController::class, 'traiterEnLot'])->name('demandes.lot');
         Route::post('/demandes/{demande}/approuver', [AdministrationPlateformeController::class, 'approuver'])->name('demandes.approuver');
         Route::post('/demandes/{demande}/refuser', [AdministrationPlateformeController::class, 'refuser'])->name('demandes.refuser');
         Route::post('/demandes/{demande}/notes', [AdministrationPlateformeController::class, 'enregistrerNotes'])->name('demandes.notes');
         Route::post('/agences/{agence}/statut', [AdministrationPlateformeController::class, 'changerStatutAgence'])->name('agences.statut');
+        Route::get('/demos', [AdministrationPlateformeController::class, 'demos'])->name('demos');
         Route::get('/journal', [AdministrationPlateformeController::class, 'journal'])->name('journal');
     });
 
@@ -129,6 +139,7 @@ Route::middleware(['auth', AgenceActive::class])->group(function () {
     // Paramètres de l'agence.
     Route::get('/parametres', [ParametresController::class, 'index'])->name('parametres.index');
     Route::put('/parametres', [ParametresController::class, 'update'])->name('parametres.update');
+    Route::post('/parametres/email-test', [ParametresController::class, 'envoyerMailTest'])->name('parametres.email-test');
 
     // Facturation.
     Route::get('/facturation', [FactureController::class, 'index'])->name('facturation.index');
@@ -173,3 +184,4 @@ Route::middleware(['auth', AgenceActive::class])->group(function () {
     Route::get('/portail/dossiers/{dossier}', [PortailController::class, 'dossier'])->name('portail.dossier');
     Route::get('/portail/dossiers/{dossier}/documents/{document}', [PortailController::class, 'document'])->name('portail.document');
 });
+

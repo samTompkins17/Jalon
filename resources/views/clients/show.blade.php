@@ -145,7 +145,7 @@
                             <tr>
                                 <td>
                                     <a href="{{ route('dossiers.show', $dossier) }}" class="reference">{{ $dossier->reference }}</a>
-                                    <p class="text-[12px] text-muted">{{ $dossier->regime?->nom }} · Port de Lomé</p>
+                                    <p class="text-[12px] text-muted">{{ $dossier->regime?->nom }}</p>
                                 </td>
                                 <td>
                                     <x-badge :variante="$dossier->jalon_actuel >= 9 ? 'vert' : 'rose'">{{ $dossier->jalon_actuel }} sur 9</x-badge>

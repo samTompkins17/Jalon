@@ -38,7 +38,7 @@
             @yield('contenu')
 
             <footer class="portail-pied">
-                <span>{{ isset($client) ? $client->nom : 'Jalon · Port de Lomé' }}</span>
+                <span>{{ isset($client) ? $client->nom : 'Jalon' }}</span>
 
                 <div class="flex items-center gap-3">
                     @yield('pied')

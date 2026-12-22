@@ -4,11 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Mail\ReinitialisationMotDePasseMail;
 use App\Models\User;
+use App\Support\ExpediteurMail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
@@ -39,7 +39,13 @@ class MotDePasseController extends Controller
                 ['token' => Hash::make($token), 'created_at' => now()]
             );
 
-            Mail::to($utilisateur->email)->send(new ReinitialisationMotDePasseMail($utilisateur, $token));
+            // Le message reste neutre : un expéditeur refusé ne doit rien révéler ni bloquer.
+            ExpediteurMail::envoyer(
+                fn () => new ReinitialisationMotDePasseMail($utilisateur, $token),
+                $utilisateur->agence,
+                $utilisateur->email,
+                'réinitialisation de mot de passe',
+            );
         }
 
         return redirect()

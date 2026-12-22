@@ -1,6 +1,6 @@
 # Jalon — état d'avancement
 
-ERP de suivi de transit et de douane pour une agence portuaire de Lomé.
+ERP de suivi des dossiers de transit et de douane pour une agence portuaire de Lomé.
 Laravel 12 · Blade · Livewire 4 · Tailwind CSS 4 · MySQL · interface 100 % française.
 
 ---

@@ -30,6 +30,13 @@
 
         .entete { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; }
 
+        .logo-agence {
+            max-height: 64px;
+            max-width: 200px;
+            object-fit: contain;
+            margin-bottom: 10px;
+        }
+
         .marque { font-size: 22px; font-weight: 700; letter-spacing: -.02em; color: #c9460e; }
         .agence { margin-top: 6px; font-size: 12px; color: #6f6862; line-height: 1.5; }
 
@@ -79,9 +86,14 @@
     <div class="feuille">
         <div class="entete">
             <div>
+                @if ($facture->agence?->logo_path)
+                    <img class="logo-agence"
+                         src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($facture->agence->logo_path) }}"
+                         alt="Logo de {{ $facture->agence->nom }}">
+                @endif
                 <p class="marque">{{ $facture->agence?->nom ?? 'Jalon' }}</p>
                 <p class="agence">
-                    Transit et douane · Port de Lomé (Togo)<br>
+                    Transit et douane · Togo<br>
                     @if ($facture->agence?->numero_agrement)
                         Agrément {{ $facture->agence->numero_agrement }}<br>
                     @endif
@@ -152,7 +164,9 @@
                 <div><span>Remise</span><span>− {{ \App\Support\Format::nombre($facture->remise) }} FCFA</span></div>
             @endif
 
-            <div><span>TVA ({{ rtrim(rtrim(number_format((float) $facture->tva_taux, 2, ',', ''), '0'), ',') }} %)</span><span>{{ \App\Support\Format::nombre($facture->tva_montant) }} FCFA</span></div>
+            @if ($mentionTva)
+                <div><span>TVA ({{ rtrim(rtrim(number_format((float) $facture->tva_taux, 2, ',', ''), '0'), ',') }} %)</span><span>{{ \App\Support\Format::nombre($facture->tva_montant) }} FCFA</span></div>
+            @endif
             <div class="ttc"><span>Total TTC</span><span>{{ \App\Support\Format::nombre($facture->total) }} FCFA</span></div>
 
             <div class="regle"><span>Déjà réglé</span><span>− {{ \App\Support\Format::nombre($facture->montant_paye) }} FCFA</span></div>
@@ -164,6 +178,10 @@
                 Règlement par virement, chèque ou Mobile Money au nom de {{ $facture->agence?->nom ?? 'Jalon' }}.
                 Merci d'indiquer la référence {{ $facture->numero }} sur chaque paiement.
             </p>
+
+            @if ($piedPage)
+                <p>{{ $piedPage }}</p>
+            @endif
 
             @if ($facture->notes)
                 <p>{{ $facture->notes }}</p>

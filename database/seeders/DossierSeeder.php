@@ -176,7 +176,7 @@ class DossierSeeder extends Seeder
         // Événements du conteneur (détail).
         if ($conteneur->evenements()->doesntExist()) {
             $conteneur->evenements()->createMany([
-                ['type' => 'arrivee', 'libelle' => 'Arrivée au port de Lomé', 'date_evenement' => $arrivee, 'description' => 'Conteneur débarqué du navire.'],
+                ['type' => 'arrivee', 'libelle' => 'Arrivée au port', 'date_evenement' => $arrivee, 'description' => 'Conteneur débarqué du navire.'],
                 ['type' => 'franchise', 'libelle' => 'Fin de franchise calculée', 'date_evenement' => $conteneur->fin_franchise, 'description' => 'Délai de '.$regime->code.' / '.$donnees['ligne'].' appliqué.'],
             ]);
         }
@@ -271,7 +271,7 @@ class DossierSeeder extends Seeder
             $dompdf->loadHtml(
                 '<html><body style="font-family: sans-serif; padding: 40px;">'
                 .'<h1 style="color:#C9460E;">Document de démonstration</h1>'
-                .'<p>Jalon — ERP transit et douane · Port de Lomé (Togo).</p>'
+                . '<p>Jalon — ERP transit et douane.</p>'
                 .'<p>Ce fichier fictif est fourni avec le jeu de données de démonstration.</p>'
                 .'</body></html>'
             );

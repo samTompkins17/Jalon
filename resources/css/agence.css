@@ -419,6 +419,14 @@
     box-shadow: var(--ombre-fine);
 }
 
+.agence-logo {
+    display: block;
+    max-height: 40px;
+    max-width: 140px;
+    object-fit: contain;
+    margin-bottom: 8px;
+}
+
 .agence-bloc .nom {
     font-size: 13px;
     font-weight: 600;

@@ -53,71 +53,90 @@ section[id]{scroll-margin-top:86px}
   .js [data-r]{opacity:1;transform:none}.ln>span{transform:none}
 }
 
-/* ---------- Navigation ---------- */
-.vt-barre{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--c-page) 88%,transparent);backdrop-filter:blur(16px);border-bottom:1px solid transparent;transition:border-color .3s,background .3s}
-.vt-barre.defile{border-bottom-color:var(--c-line);background:color-mix(in srgb,var(--c-page) 95%,transparent)}
-.vt-nav{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:28px;padding:15px 0}
-.vt-liens{display:flex;align-items:center;justify-content:center;gap:28px}
-.vt-liens a{position:relative;display:inline-flex;align-items:center;min-height:44px;color:var(--c-ink-2);text-decoration:none;font-size:.93rem;font-weight:500}
-.vt-liens a::after{content:"";position:absolute;left:0;right:0;bottom:11px;height:1px;background:var(--c-brand);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
-.vt-liens a:hover{color:var(--c-ink)}
-.vt-liens a:hover::after{transform:scaleX(1)}
-.vt-nav-actions{display:flex;align-items:center;gap:16px}
-.vt-nav-actions a:not(.btn){display:inline-flex;align-items:center;min-height:44px;color:var(--c-ink-2);text-decoration:none;font-size:.93rem;font-weight:500}
-.vt-nav-actions a:not(.btn):hover{color:var(--c-brand)}
-/* Menu mobile : mêmes ancres que la barre, dans un <details>. */
-.menu-mobile{display:none}
-.menu-mobile summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--c-line);border-radius:999px;background:var(--c-surface);color:var(--c-ink);font-size:.92rem;font-weight:500;list-style:none;cursor:pointer}
-.menu-mobile summary::-webkit-details-marker{display:none}
-.menu-mobile summary::after{content:"+";color:var(--c-brand-texte);font-weight:700;line-height:1}
-.menu-mobile[open] summary::after{content:"–"}
-.menu-mobile nav{display:grid;padding:8px 0 4px}
-.menu-mobile nav a{display:flex;align-items:center;min-height:44px;padding:0 4px;border-top:var(--vt-hair);color:var(--c-ink-2);font-size:.95rem;font-weight:500;text-decoration:none}
-.menu-mobile nav a:first-child{border-top:0}
-.menu-mobile nav a:hover{color:var(--c-brand)}
-.vt-liens a:focus-visible,.vt-nav-actions a:not(.btn):focus-visible,.vt-col a:focus-visible,.vt-pied-bas a:focus-visible,.fq summary:focus-visible,.menu-mobile summary:focus-visible,.gx-ouvrir:focus-visible,.gx-mini:focus-visible,.ph-i:focus-visible,.lb-fermer:focus-visible{outline:2px solid var(--c-brand);outline-offset:3px;color:var(--c-brand)}
+/* ---------- Navigation Capsule (Apple Glass flottante) ---------- */
+.vt-barre-wrap{position:fixed;top:0;left:0;right:0;z-index:40;padding:12px 16px 0;pointer-events:none}
+.vt-barre{pointer-events:auto;max-width:1140px;margin:0 auto;padding:6px 10px 6px 18px;border-radius:999px;background:color-mix(in srgb,var(--c-surface) 78%,transparent);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border:1px solid color-mix(in srgb,var(--c-line) 85%,transparent);box-shadow:0 4px 20px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);transition:background .28s var(--ease),border-color .28s var(--ease),box-shadow .28s var(--ease)}
+.vt-barre.defile{background:color-mix(in srgb,var(--c-surface) 90%,transparent);border-color:var(--c-line-fort);box-shadow:0 12px 34px rgba(0,0,0,.10),0 2px 6px rgba(0,0,0,.05)}
+.vt-nav{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:20px;min-height:44px;padding:0}
+.vt-brand{display:inline-flex;align-items:center;min-height:40px;text-decoration:none;flex:none}
+.vt-liens{position:relative;display:flex;align-items:center;justify-self:center;gap:2px;padding:3px;border-radius:999px;background:color-mix(in srgb,var(--c-ink) 5%,transparent)}
+.vt-nav-pill{position:absolute;top:3px;bottom:3px;left:0;border-radius:999px;background:var(--c-surface);box-shadow:0 1px 4px rgba(0,0,0,.09);opacity:0;pointer-events:none;transition:transform .26s var(--ease),width .26s var(--ease),opacity .18s ease;will-change:transform,width}
+.vt-liens a{position:relative;z-index:1;display:inline-flex;align-items:center;min-height:32px;padding:0 14px;border-radius:999px;color:var(--c-ink-2);text-decoration:none;font-size:.84rem;font-weight:500;transition:color .18s ease,transform .12s ease}
+.vt-liens a:hover,.vt-liens a.actif{color:var(--c-ink)}
+.vt-liens a:active{transform:scale(.96)}
+.vt-nav-actions{display:flex;align-items:center;gap:10px}
+.vt-nav-actions a:not(.btn){display:inline-flex;align-items:center;min-height:34px;padding:0 12px;border-radius:999px;color:var(--c-ink-2);text-decoration:none;font-size:.84rem;font-weight:500;transition:color .18s ease,background-color .18s ease}
+.vt-nav-actions a:not(.btn):hover{color:var(--c-ink);background:color-mix(in srgb,var(--c-ink) 6%,transparent)}
+.vt-nav-actions .btn{border-radius:999px}
+/* Menu mobile : capsule + tiroir flottant. */
+.menu-toggle{display:none;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:1px solid var(--c-line);border-radius:999px;background:var(--c-surface);color:var(--c-ink);cursor:pointer;transition:background .15s ease,transform .1s ease-out}
+.menu-toggle:hover{background:var(--c-surface-2)}
+.menu-toggle:active{transform:scale(.95)}
+.menu-toggle svg{width:18px;height:18px}
+.vt-mobile-drawer{display:none;margin-top:8px;padding:12px 14px 14px;border-radius:20px;background:color-mix(in srgb,var(--c-surface) 94%,transparent);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border:1px solid var(--c-line);box-shadow:0 20px 48px rgba(0,0,0,.14);transform-origin:top right;opacity:0;transform:translateY(-8px) scale(.97);pointer-events:none;visibility:hidden;transition:opacity .2s var(--ease),transform .22s var(--ease),visibility 0s linear .22s}
+.vt-mobile-drawer[data-open='true']{opacity:1;transform:translateY(0) scale(1);pointer-events:auto;visibility:visible;transition:opacity .2s var(--ease),transform .22s var(--ease),visibility 0s linear 0s}
+.vt-mobile-drawer nav{display:grid;gap:2px}
+.vt-mobile-drawer nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:12px;color:var(--c-ink-2);font-size:.94rem;font-weight:500;text-decoration:none}
+.vt-mobile-drawer nav a:hover{background:var(--c-surface-2);color:var(--c-brand)}
+.vt-mobile-actions{display:grid;gap:8px;margin-top:10px;padding-top:10px;border-top:var(--vt-hair)}
+.vt-mobile-actions a{width:100%;justify-content:center;border-radius:999px}
+.vt-liens a:focus-visible,.vt-nav-actions a:not(.btn):focus-visible,.vt-col a:focus-visible,.vt-pied-bas a:focus-visible,.fq summary:focus-visible,.menu-toggle:focus-visible,.gx-ouvrir:focus-visible,.gx-mini:focus-visible,.ph-i:focus-visible,.lb-fermer:focus-visible{outline:2px solid var(--c-brand);outline-offset:3px;color:var(--c-brand)}
 
-/* ---------- Héro ---------- */
-.vt-hero{position:relative;display:grid;grid-template-columns:1.02fr .98fr;gap:60px;align-items:center;padding:72px 0 76px}
-.vt-halo{position:absolute;inset:-140px -8vw auto;height:620px;z-index:-1;pointer-events:none;overflow:hidden}
-.vt-halo i{position:absolute;display:block;border-radius:50%;opacity:.5}
-/* Dégradé radial au lieu d'un filter: blur(90px) : le fondu est cuit dans le
-   fond, l'animation ne déplace que le calque (transform, compositeur). */
-.vt-halo i:first-child{width:520px;height:420px;right:4%;top:24px;background:radial-gradient(closest-side,color-mix(in srgb,var(--c-brand) 15%,transparent),transparent 75%);animation:derive 22s ease-in-out 2}
-.vt-halo i:last-child{width:360px;height:320px;left:2%;top:190px;background:radial-gradient(closest-side,color-mix(in srgb,var(--c-teal) 8%,transparent),transparent 75%);animation:derive 26s ease-in-out 2 reverse}
+/* ---------- Héro Apple Design (Photo portuaire + Verre dépoli interactif) ---------- */
+.vt-hero-bande{position:relative;isolation:isolate;overflow:hidden;background:#0a1320;color:#f5f5f7}
+.vt-hero-bande::before{content:"";position:absolute;inset:0;z-index:-2;background:
+  linear-gradient(104deg,rgba(8,15,26,.80) 0%,rgba(8,15,26,.54) 46%,rgba(8,15,26,.18) 80%,rgba(8,15,26,.14) 100%),
+  linear-gradient(180deg,rgba(8,15,26,.34) 0%,transparent 26%,rgba(8,15,26,.48) 100%),
+  url("{{ asset('img/hero-port.jpg') }}") 62% center / cover no-repeat}
+.vt-hero-bande::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(560px 380px at 82% 24%,rgba(201,70,14,.16),transparent 72%),
+  radial-gradient(460px 340px at 14% 86%,rgba(223,192,136,.09),transparent 72%)}
+.vt-hero{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;padding:134px 0 88px}
 .vt-eyebrow{display:flex;align-items:center;gap:10px;margin:0 0 20px;color:var(--c-muted);font-size:.78rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase}
 .vt-eyebrow::before{content:"";width:20px;height:1px;background:var(--c-brand)}
-.vt h1{font-size:clamp(2.5rem,5.2vw,4.7rem);line-height:1;letter-spacing:-.045em;margin:0 0 22px;font-weight:700}
-.vt h1 em{font-style:normal;color:var(--c-brand)}
-.vt-lead{font-size:1.12rem;line-height:1.62;color:var(--c-ink-2);max-width:48ch;margin:0 0 28px}
-.vt-actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.vt-preuves{display:flex;flex-wrap:wrap;gap:8px 22px;list-style:none;margin:0 0 30px;padding:0;color:var(--c-muted);font-size:.85rem}
+.vt h1{font-size:clamp(2.5rem,5.2vw,4.55rem);line-height:1.02;letter-spacing:-.04em;margin:0 0 22px;font-weight:700;color:#fff}
+.vt h1 em{font-style:normal;color:#ff9c6e}
+.vt-lead{font-size:1.1rem;line-height:1.58;color:rgba(245,245,247,.88);max-width:46ch;margin:0 0 28px}
+.vt-actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.vt-actions .btn{border-radius:999px;transition:transform 110ms ease-out,background-color .18s ease,border-color .18s ease}
+.vt-actions .btn:active,.vt-suivi .btn:active,.vt-jalon-btn:active{transform:scale(.968)}
+.vt-hero .btn-encre{background:rgba(255,255,255,.14);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.32);color:#fff}
+.vt-hero .btn-encre:hover{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.5)}
+.vt-preuves{display:flex;flex-wrap:wrap;gap:8px 22px;list-style:none;margin:0 0 28px;padding:0;color:rgba(245,245,247,.82);font-size:.84rem;font-weight:500}
 .vt-preuves li{display:flex;align-items:center;gap:8px}
-.vt-preuves li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--c-green)}
-.vt-suivi{display:flex;gap:8px;max-width:440px}
-.vt-suivi input{flex:1;min-width:0;padding:13px 16px;border:1px solid var(--c-line);border-radius:12px;background:var(--c-surface);color:var(--c-ink);font:inherit;font-size:.95rem;text-transform:uppercase;letter-spacing:.04em;box-shadow:var(--ombre-creux)}
-.vt-suivi input::placeholder{text-transform:none;letter-spacing:0;color:var(--c-muted)}
-.vt-suivi input:focus-visible{outline:none;border-color:var(--c-brand);box-shadow:0 0 0 3px var(--c-brand-soft),var(--ombre-creux)}
-.vt-aide{font-size:.85rem;color:var(--c-muted);margin:11px 0 0;max-width:44ch}
+.vt-preuves li::before{content:"";width:5px;height:5px;border-radius:50%;background:#dfc088}
+.vt-suivi{display:flex;align-items:center;gap:6px;max-width:440px;padding:5px 5px 5px 8px;border-radius:999px;background:rgba(10,19,32,.62);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.24);transition:border-color .18s ease,background-color .18s ease,box-shadow .18s ease}
+.vt-suivi:focus-within{border-color:rgba(255,255,255,.56);background:rgba(10,19,32,.80);box-shadow:0 0 0 4px rgba(255,156,110,.16)}
+.vt-suivi input{flex:1;min-width:0;padding:10px 14px;border:0;border-radius:999px;background:transparent;color:#fff;font:inherit;font-size:.92rem;text-transform:uppercase;letter-spacing:.05em}
+.vt-suivi input::placeholder{text-transform:none;letter-spacing:0;color:rgba(245,245,247,.66)}
+.vt-suivi input:focus-visible{outline:none}
+.vt-suivi .btn{border-radius:999px;min-height:38px;padding:0 18px}
+.vt-aide{font-size:.82rem;color:rgba(245,245,247,.74);margin:11px 0 0;max-width:44ch}
 
-/* Carte dossier */
-.vt-carte{position:relative;margin:0;background:var(--c-surface);border:1px solid var(--c-line);border-radius:var(--r-l);padding:24px 24px 20px;box-shadow:var(--ombre-pose)}
-.vt-carte-tete{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding-bottom:16px;border-bottom:var(--vt-hair)}
-.vt-carte-tete small{display:block;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--c-muted);margin-bottom:6px}
-.vt-carte-tete strong{font-size:1.02rem;letter-spacing:-.01em}
-.vt-puce{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;background:var(--c-rose-bg);color:var(--c-rose);font-size:.78rem;font-weight:600;white-space:nowrap}
+/* Carte dossier Apple Glass (9 jalons cliquables & barre scrubbable 1:1) */
+.vt-carte{position:relative;margin:0;background:rgba(255,255,255,.92);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.82);border-radius:26px;padding:24px 24px 20px;color:var(--c-ink);box-shadow:0 32px 84px rgba(2,8,18,.44),inset 0 1px 0 rgba(255,255,255,.9);user-select:none}
+.vt-carte-tete{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding-bottom:15px;border-bottom:var(--vt-hair)}
+.vt-carte-tete small{display:block;font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--c-muted);margin-bottom:4px;font-variant-numeric:tabular-nums}
+.vt-carte-tete strong{font-size:1.08rem;letter-spacing:-.015em;color:var(--c-ink)}
+.vt-puce{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;background:var(--c-rose-bg);color:var(--c-rose);font-size:.75rem;font-weight:600;white-space:nowrap}
 .vt-puce::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
-.vt-jalons{list-style:none;margin:14px 0 0;padding:0}
-.vt-jalons li{position:relative;display:flex;align-items:center;gap:12px;padding:7px 0;font-size:.88rem;color:var(--c-muted)}
-.vt-jalons li::before{content:"";flex:none;width:13px;height:13px;border-radius:50%;border:1.5px solid var(--c-line-fort);background:var(--c-surface)}
-.vt-jalons li.fait{color:var(--c-ink-2)}
-.vt-jalons li.fait::before{background:var(--c-brand);border-color:var(--c-brand);box-shadow:inset 0 0 0 2px var(--c-surface)}
-.vt-jalons li.actuel{color:var(--c-ink);font-weight:600}
-.vt-jalons li.actuel::before{border-color:var(--c-brand);box-shadow:0 0 0 4px var(--c-brand-soft)}
-.vt-carte-pied{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding-top:14px;border-top:var(--vt-hair);font-size:.79rem;color:var(--c-muted)}
-.vt-jauge{flex:1;height:3px;border-radius:3px;background:var(--c-surface-2);box-shadow:var(--ombre-creux);overflow:hidden}
-.vt-jauge i{display:block;height:100%;width:55%;background:var(--c-brand);border-radius:3px}
-.vt-note{font-size:.78rem;color:var(--c-muted);margin:11px 0 0}
+.vt-jauge-track{position:relative;height:24px;display:flex;align-items:center;margin:12px 0 6px;cursor:grab;touch-action:none}
+.vt-jauge-track:active{cursor:grabbing}
+.vt-jauge{flex:1;height:5px;border-radius:999px;background:rgba(17,17,19,.08);overflow:hidden}
+.vt-jauge i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#0e2038 0%,var(--c-brand) 100%);border-radius:999px;transform-origin:left center;transform:scaleX(.667);will-change:transform}
+.vt-jauge-poignee{position:absolute;top:50%;left:66.7%;width:16px;height:16px;border-radius:50%;background:#fff;border:2.5px solid var(--c-brand);box-shadow:0 2px 8px rgba(10,19,32,.22);transform:translate(-50%,-50%);pointer-events:none;will-change:left}
+.vt-jalons{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:2px}
+.vt-jalons li{position:relative}
+.vt-jalon-btn{width:100%;display:grid;grid-template-columns:20px 1fr;align-items:center;gap:10px;padding:6px 9px;border:0;border-radius:10px;background:transparent;color:var(--c-muted);font:inherit;font-size:.86rem;font-weight:500;text-align:left;cursor:pointer;transition:background-color .15s ease,color .15s ease,transform 100ms ease-out}
+.vt-jalon-btn:hover{background:rgba(17,17,19,.045);color:var(--c-ink)}
+.vt-jalon-num{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:.68rem;font-weight:600;font-variant-numeric:tabular-nums;background:rgba(17,17,19,.06);color:var(--c-muted);transition:background-color .2s ease,color .2s ease,box-shadow .2s ease}
+.vt-jalons li.fait .vt-jalon-btn{color:var(--c-ink-2)}
+.vt-jalons li.fait .vt-jalon-num{background:rgba(14,124,120,.14);color:#0b6663}
+.vt-jalons li.actuel .vt-jalon-btn{background:rgba(201,70,14,.09);color:var(--c-ink);font-weight:600}
+.vt-jalons li.actuel .vt-jalon-num{background:var(--c-brand);color:#fff;box-shadow:0 0 0 3px rgba(201,70,14,.18)}
+.vt-carte-pied{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding-top:12px;border-top:var(--vt-hair);font-size:.78rem;color:var(--c-muted);font-variant-numeric:tabular-nums}
+.vt-carte-pied strong{color:var(--c-ink);font-weight:600}
+.vt-note{font-size:.78rem;color:var(--c-muted);margin:10px 0 0}
 
 /* ---------- Bandeau de réassurance ---------- */
 .vt-rassure{border-block:1px solid var(--c-line);padding:15px 0}
@@ -336,12 +355,14 @@ section[id]{scroll-margin-top:86px}
 
 /* ---------- Responsive ---------- */
 @media (max-width:980px){
-  .vt-barre{background:color-mix(in srgb,var(--c-page) 96%,transparent);backdrop-filter:none}
-  .vt-barre.defile{background:color-mix(in srgb,var(--c-page) 99%,transparent)}
-  .vt-hero{grid-template-columns:1fr;gap:34px;padding:44px 0 56px}
-  .vt-nav{grid-template-columns:1fr auto;gap:14px}
+  .vt-barre-wrap{padding:10px 14px 0}
+  .vt-barre{border-radius:20px;padding:6px 10px 6px 16px;background:color-mix(in srgb,var(--c-surface) 94%,transparent)}
+  .vt-barre.defile{background:var(--c-surface)}
+  .vt-hero{grid-template-columns:1fr;gap:34px;padding:112px 0 60px}
+  .vt-nav{grid-template-columns:1fr auto;gap:12px}
   .vt-liens{display:none}
-  .menu-mobile{display:block;grid-column:1/-1}
+  .menu-toggle{display:inline-flex}
+  .vt-mobile-drawer{display:block;pointer-events:auto}
   .jour article,.jour article:nth-child(even){grid-template-columns:1fr;gap:20px;padding:32px 0}
   .jour article:nth-child(even) .jour-texte{order:0}
   .gx{grid-template-columns:1fr;gap:0}
@@ -365,8 +386,9 @@ section[id]{scroll-margin-top:86px}
 }
 @media (max-width:560px){
   .vt-pied-haut{grid-template-columns:1fr}
-  .vt-nav-actions{gap:12px}
-  .vt-nav-actions a:not(.btn){font-size:.86rem}
+  .vt-nav-actions{gap:8px}
+  .vt-nav-login{display:none!important}
+  .vt-nav-actions a:not(.btn){font-size:.84rem}
   .vt-rassure ul{gap:8px 20px;font-size:.82rem}
 }
 </style>
@@ -417,29 +439,45 @@ section[id]{scroll-margin-top:86px}
 
 <a class="saut" href="#solution">Aller au contenu</a>
 
-<header class="vt-barre" id="barre"><div class="vt"><div class="vt-nav">
-<a href="{{ url('/') }}" aria-label="Jalon, accueil"><x-logo :hauteur="28" /></a>
-<nav class="vt-liens" aria-label="Navigation principale">
-@foreach ($liens as $ancre => $libelle)<a href="#{{ $ancre }}">{{ $libelle }}</a>@endforeach
-</nav>
-<div class="vt-nav-actions">
-@if ($urlConnexion)<a href="{{ $urlConnexion }}">Connexion</a>@endif
-@if ($urlInscription)<x-bouton :href="$urlInscription" taille="petit">Créer mon espace</x-bouton>@endif
+<div class="vt-barre-wrap">
+  <header class="vt-barre" id="barre">
+    <div class="vt-nav">
+      <a href="{{ url('/') }}" class="vt-brand" aria-label="Jalon, accueil"><x-logo :hauteur="26" /></a>
+      <nav class="vt-liens" aria-label="Navigation principale" id="vtNavDesktop">
+        <span class="vt-nav-pill" id="vtNavPill" aria-hidden="true"></span>
+        @foreach ($liens as $ancre => $libelle)<a href="#{{ $ancre }}" data-nav-ancre="{{ $ancre }}">{{ $libelle }}</a>@endforeach
+      </nav>
+      <div class="vt-nav-actions">
+        @if ($urlConnexion)<a href="{{ $urlConnexion }}" class="vt-nav-login">Connexion</a>@endif
+        @if ($urlInscription)<x-bouton :href="$urlInscription" taille="petit">Créer mon espace</x-bouton>@endif
+        <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileDrawer" aria-label="Ouvrir le menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="17" x2="20" y2="17"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="vt-mobile-drawer" id="mobileDrawer" data-open="false" aria-hidden="true">
+    <nav aria-label="Navigation mobile">
+      @foreach ($liens as $ancre => $libelle)<a href="#{{ $ancre }}">{{ $libelle }}</a>@endforeach
+    </nav>
+    @if ($urlConnexion || $urlInscription)
+    <div class="vt-mobile-actions">
+      @if ($urlConnexion)<a href="{{ $urlConnexion }}" class="btn btn-encre">Connexion</a>@endif
+      @if ($urlInscription)<x-bouton :href="$urlInscription" taille="petit">Créer mon espace</x-bouton>@endif
+    </div>
+    @endif
+  </div>
 </div>
-<details class="menu-mobile">
-<summary>Menu</summary>
-<nav aria-label="Navigation mobile">
-@foreach ($liens as $ancre => $libelle)<a href="#{{ $ancre }}">{{ $libelle }}</a>@endforeach
-</nav>
-</details>
-</div></div></header>
 
 <main>
-<section class="vt vt-hero">
-<div class="vt-halo" aria-hidden="true"><i></i><i></i></div>
-
+<section class="vt-hero-bande">
+<div class="vt vt-hero">
 <div>
-<p class="vt-eyebrow" data-r>Suivi de transit et de douane · Port de Lomé</p>
 <h1>
 <span class="ln"><span style="--i:0">Vos dossiers avancent.</span></span>
 <span class="ln"><span style="--i:1">Jalon <em>en garde</em></span></span>
@@ -456,33 +494,40 @@ section[id]{scroll-margin-top:86px}
 </ul>
 @if ($urlSuivi)
 <form class="vt-suivi" method="GET" action="{{ $urlSuivi }}" data-r style="--d:6">
-<input type="text" name="code" placeholder="Code de suivi" aria-label="Code de suivi du dossier" autocomplete="off">
+<input type="text" name="code" placeholder="Code de suivi (ex : JLK-4821)" aria-label="Code de suivi du dossier" autocomplete="off">
 <button type="submit" class="btn btn-primaire">Suivre</button>
 </form>
 @endif
 <p class="vt-aide" data-r style="--d:6">Importateur ? Entrez le code remis par votre transitaire, sans compte.</p>
 </div>
 
-<figure class="vt-carte" data-r style="--d:3" tabindex="0">
-<figcaption class="sr-only">Exemple de suivi d’un dossier, données fictives</figcaption>
+<figure class="vt-carte" data-r style="--d:3" aria-label="Exemple interactif de suivi d’un dossier">
+<figcaption class="sr-only">Exemple interactif de suivi d’un dossier, données fictives</figcaption>
 <div class="vt-carte-tete">
 <div><small>Dossier JL-2027-0031</small><strong>Société Adjo Import</strong></div>
 <span class="vt-puce">Franchise : J-2</span>
 </div>
+<div class="vt-jauge-track" id="carteJaugeTrack" role="slider" aria-label="Progression des jalons" aria-valuemin="1" aria-valuemax="9" aria-valuenow="6" tabindex="0">
+  <span class="vt-jauge" aria-hidden="true"><i id="carteJauge"></i></span>
+  <span class="vt-jauge-poignee" id="cartePoignee" aria-hidden="true"></span>
+</div>
 <ol class="vt-jalons" id="carteJalons">
-<li class="fait">Dossier créé<span class="sr-only"> (terminé)</span></li>
-<li class="fait">Documents transmis<span class="sr-only"> (terminé)</span></li>
-<li class="fait">ECTN / BESC<span class="sr-only"> (terminé)</span></li>
-<li class="fait">Manifeste déposé<span class="sr-only"> (terminé)</span></li>
-<li class="fait">Déclaration soumise<span class="sr-only"> (terminé)</span></li>
-<li class="actuel" aria-current="step">Inspection<span class="sr-only"> (en cours)</span></li>
-<li>Droits à payer<span class="sr-only"></span></li>
-<li>Bon à enlever<span class="sr-only"></span></li>
-<li>Marchandise livrée<span class="sr-only"></span></li>
+@php
+  $heroJalons = ['Dossier créé','Documents transmis','ECTN / BESC','Manifeste déposé','Déclaration soumise','Inspection','Droits à payer','Bon à enlever','Marchandise livrée'];
+@endphp
+@foreach ($heroJalons as $i => $jLibelle)
+<li class="@if ($i < 5) fait @elseif ($i === 5) actuel @endif" @if ($i === 5) aria-current="step" @endif>
+  <button type="button" class="vt-jalon-btn" data-jalon-index="{{ $i }}">
+    <span class="vt-jalon-num">{{ $i + 1 }}</span>
+    <span>{{ $jLibelle }}<span class="sr-only">@if ($i < 5) (terminé)@elseif ($i === 5) (en cours)@endif</span></span>
+  </button>
+</li>
+@endforeach
 </ol>
-<div class="vt-carte-pied"><span id="carteEtape">Étape 6 sur 9</span><span class="vt-jauge" aria-hidden="true"><i id="carteJauge"></i></span></div>
+<div class="vt-carte-pied"><strong id="carteEtape">Étape 6 sur 9</strong><span>Glissez ou cliquez un jalon</span></div>
 <p class="vt-note">Exemple d’illustration, données fictives.</p>
 </figure>
+</div>
 </section>
 
 <div class="vt-rassure"><div class="vt">
@@ -965,12 +1010,68 @@ section[id]{scroll-margin-top:86px}
   lb.addEventListener('cancel', rendreFocus);
   lb.addEventListener('close', rendreFocus);
 
-  // Menu mobile : refermé dès qu'une ancre est choisie.
-  var menuMobile = document.querySelector('.menu-mobile');
-  if (menuMobile) {
-    menuMobile.querySelectorAll('a').forEach(function (a) {
-      a.addEventListener('click', function () { menuMobile.open = false; });
+  // Menu mobile capsule : ouverture/fermeture + Échap + clic extérieur.
+  var menuToggle = document.getElementById('menuToggle');
+  var mobileDrawer = document.getElementById('mobileDrawer');
+  if (menuToggle && mobileDrawer) {
+    var basculerMenu = function (etat) {
+      var ouvert = typeof etat === 'boolean' ? etat : mobileDrawer.dataset.open !== 'true';
+      mobileDrawer.dataset.open = ouvert ? 'true' : 'false';
+      mobileDrawer.setAttribute('aria-hidden', ouvert ? 'false' : 'true');
+      menuToggle.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+      menuToggle.setAttribute('aria-label', ouvert ? 'Fermer le menu' : 'Ouvrir le menu');
+    };
+    menuToggle.addEventListener('click', function () { basculerMenu(); });
+    mobileDrawer.querySelectorAll('a').forEach(function (a) {
+      a.addEventListener('click', function () { basculerMenu(false); });
     });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && mobileDrawer.dataset.open === 'true') {
+        basculerMenu(false);
+        menuToggle.focus();
+      }
+    });
+    document.addEventListener('click', function (e) {
+      if (mobileDrawer.dataset.open === 'true' && !e.target.closest('.vt-barre-wrap')) {
+        basculerMenu(false);
+      }
+    });
+  }
+
+  // Pilule glissante dans la navigation desktop.
+  var navDesktop = document.getElementById('vtNavDesktop');
+  var navPill = document.getElementById('vtNavPill');
+  var navLinks = document.querySelectorAll('#vtNavDesktop a[data-nav-ancre]');
+  if (navDesktop && navPill && navLinks.length) {
+    var activeNavLink = null;
+    var placerPilule = function (target) {
+      if (!target) { navPill.style.opacity = '0'; return; }
+      navPill.style.width = target.offsetWidth + 'px';
+      navPill.style.transform = 'translateX(' + target.offsetLeft + 'px)';
+      navPill.style.opacity = '1';
+    };
+    var sectionsNav = [];
+    navLinks.forEach(function (link) {
+      var sec = document.getElementById(link.dataset.navAncre);
+      if (sec) { sectionsNav.push({ el: sec }); }
+      link.addEventListener('mouseenter', function () { placerPilule(link); });
+    });
+    navDesktop.addEventListener('mouseleave', function () { placerPilule(activeNavLink); });
+    addEventListener('resize', function () { placerPilule(activeNavLink); }, { passive: true });
+    var navObs = new IntersectionObserver(function (entrees) {
+      entrees.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          navLinks.forEach(function (l) { l.classList.remove('actif'); });
+          var actif = document.querySelector('#vtNavDesktop a[data-nav-ancre="' + entry.target.id + '"]');
+          if (actif) {
+            actif.classList.add('actif');
+            activeNavLink = actif;
+            placerPilule(actif);
+          }
+        }
+      });
+    }, { rootMargin: '-35% 0px -55% 0px' });
+    sectionsNav.forEach(function (s) { navObs.observe(s.el); });
   }
 
   // Aperçu épinglé : l'écran et sa description changent au fil du scroll.
@@ -1021,60 +1122,122 @@ section[id]{scroll-margin-top:86px}
     gxSync();
   }
 
-  // Carte du héro : le dossier avance d'un jalon toutes les 4 secondes et
-  // s'arrête sur la dernière étape après deux cycles. Pause au survol et au
-  // focus ; rien ne bouge si le mouvement est refusé.
+  // Carte du héro : interactive (clic sur un jalon ou drag 1:1 sur la jauge)
+  // avec ressort amorti Apple (damping: 1.0, response: 0.34).
   var carteJalons = document.getElementById('carteJalons');
 
-  if (carteJalons && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (carteJalons) {
+    var prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     var carte = carteJalons.closest('.vt-carte');
     var jalons = carteJalons.querySelectorAll('li');
+    var btns = carteJalons.querySelectorAll('.vt-jalon-btn');
     var carteEtape = document.getElementById('carteEtape');
     var carteJauge = document.getElementById('carteJauge');
-    var depart = Math.max(0, [].findIndex.call(jalons, function (li) {
-      return li.classList.contains('actuel');
-    }));
+    var cartePoignee = document.getElementById('cartePoignee');
+    var track = document.getElementById('carteJaugeTrack');
+    var depart = 5;
     var courant = depart;
-    var tours = 0;
+    var interactionManuelle = false;
     var enPause = false;
 
-    var carteDessiner = function (i) {
-      jalons.forEach(function (li, k) {
-        li.classList.toggle('fait', k < i);
-        li.classList.toggle('actuel', k === i);
-        if (k === i) { li.setAttribute('aria-current', 'step'); } else { li.removeAttribute('aria-current'); }
-        var muet = li.querySelector('.sr-only');
-        if (muet) { muet.textContent = k < i ? ' (terminé)' : (k === i ? ' (en cours)' : ''); }
-      });
-      if (carteEtape) { carteEtape.textContent = 'Étape ' + (i + 1) + ' sur ' + jalons.length; }
-      if (carteJauge) { carteJauge.style.transform = 'scaleX(' + ((i + 1) / jalons.length) + ')'; }
+    var springVal = (courant + 1) / jalons.length, springTarget = springVal, springVel = 0, springRaf = null, lastT = 0;
+    var kStiff = Math.pow((2 * Math.PI) / 0.34, 2);
+    var kDamp = (4 * Math.PI * 1.0) / 0.34;
+
+    var peindreJauge = function (ratio) {
+      var c = Math.max(0.05, Math.min(1, ratio));
+      if (carteJauge) { carteJauge.style.transform = 'scaleX(' + c + ')'; }
+      if (cartePoignee) { cartePoignee.style.left = (c * 100) + '%'; }
     };
 
-    var boucle = setInterval(function () {
-      if (enPause) { return; }
-
-      if (courant >= jalons.length - 1) {
-        tours += 1;
-        if (tours >= 2) { clearInterval(boucle); return; }
-
-        carteJalons.classList.add('retour');
-        setTimeout(function () {
-          courant = depart;
-          carteDessiner(courant);
-          carteJalons.classList.remove('retour');
-        }, 260);
-      } else {
-        courant += 1;
-        carteDessiner(courant);
+    var stepSpring = function (now) {
+      if (!lastT) { lastT = now; }
+      var dt = Math.min(0.032, (now - lastT) / 1000);
+      lastT = now;
+      if (dt > 0) {
+        springVel += (-kStiff * (springVal - springTarget) - kDamp * springVel) * dt;
+        springVal += springVel * dt;
       }
-    }, 4000);
+      peindreJauge(springVal);
+      if (Math.abs(springTarget - springVal) < 0.0008 && Math.abs(springVel) < 0.002) {
+        springVal = springTarget; springVel = 0; springRaf = null; lastT = 0; peindreJauge(springVal); return;
+      }
+      springRaf = requestAnimationFrame(stepSpring);
+    };
 
-    ['mouseenter', 'focusin'].forEach(function (nom) {
-      carte.addEventListener(nom, function () { enPause = true; });
+    var versRatio = function (r, instant) {
+      springTarget = r;
+      if (instant || prefersReduced) {
+        if (springRaf) { cancelAnimationFrame(springRaf); springRaf = null; }
+        springVal = r; springVel = 0; lastT = 0; peindreJauge(r); return;
+      }
+      if (!springRaf) { lastT = 0; springRaf = requestAnimationFrame(stepSpring); }
+    };
+
+    var carteDessiner = function (i, instant) {
+      courant = Math.max(0, Math.min(jalons.length - 1, i));
+      jalons.forEach(function (li, k) {
+        li.classList.toggle('fait', k < courant);
+        li.classList.toggle('actuel', k === courant);
+        if (k === courant) { li.setAttribute('aria-current', 'step'); } else { li.removeAttribute('aria-current'); }
+        var muet = li.querySelector('.sr-only');
+        if (muet) { muet.textContent = k < courant ? ' (terminé)' : (k === courant ? ' (en cours)' : ''); }
+      });
+      if (carteEtape) { carteEtape.textContent = 'Étape ' + (courant + 1) + ' sur ' + jalons.length; }
+      if (track) { track.setAttribute('aria-valuenow', String(courant + 1)); }
+      versRatio((courant + 1) / jalons.length, instant);
+    };
+
+    peindreJauge(springVal);
+
+    btns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        interactionManuelle = true;
+        carteDessiner(parseInt(btn.dataset.jalonIndex, 10));
+      });
     });
-    ['mouseleave', 'focusout'].forEach(function (nom) {
-      carte.addEventListener(nom, function () { enPause = false; });
-    });
+
+    if (track) {
+      var dragging = false;
+      var ratioX = function (x) {
+        var r = track.getBoundingClientRect();
+        return Math.max(0, Math.min(1, (x - r.left) / Math.max(1, r.width)));
+      };
+      track.addEventListener('pointerdown', function (e) {
+        dragging = true; interactionManuelle = true;
+        track.setPointerCapture(e.pointerId);
+        carteDessiner(Math.round(ratioX(e.clientX) * (jalons.length - 1)), true);
+      });
+      track.addEventListener('pointermove', function (e) {
+        if (!dragging) { return; }
+        var ratio = ratioX(e.clientX);
+        versRatio(Math.max(0.06, ratio), true);
+        var idx = Math.min(jalons.length - 1, Math.max(0, Math.floor(ratio * jalons.length)));
+        if (idx !== courant) {
+          courant = idx;
+          jalons.forEach(function (li, k) {
+            li.classList.toggle('fait', k < courant);
+            li.classList.toggle('actuel', k === courant);
+          });
+          if (carteEtape) { carteEtape.textContent = 'Étape ' + (courant + 1) + ' sur ' + jalons.length; }
+        }
+      });
+      track.addEventListener('pointerup', function () { if (dragging) { dragging = false; carteDessiner(courant); } });
+      track.addEventListener('pointercancel', function () { if (dragging) { dragging = false; carteDessiner(courant); } });
+      track.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); interactionManuelle = true; carteDessiner(courant + 1); }
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); interactionManuelle = true; carteDessiner(courant - 1); }
+      });
+    }
+
+    if (!prefersReduced) {
+      setInterval(function () {
+        if (enPause || interactionManuelle) { return; }
+        carteDessiner(courant >= jalons.length - 1 ? depart : courant + 1);
+      }, 4200);
+      ['mouseenter', 'focusin'].forEach(function (nom) { carte.addEventListener(nom, function () { enPause = true; }); });
+      ['mouseleave', 'focusout'].forEach(function (nom) { carte.addEventListener(nom, function () { enPause = false; }); });
+    }
   }
 })();
 </script>

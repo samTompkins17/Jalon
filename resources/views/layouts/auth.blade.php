@@ -21,20 +21,41 @@
     @vite(['resources/css/global.css', 'resources/js/app.js'])
 </head>
 <body class="page-auth">
-    <div class="auth-entete">
-        <div class="segmented" role="group" aria-label="Thème de l'interface">
-            <button type="button" data-theme-option="clair" aria-pressed="true">Clair</button>
-            <button type="button" data-theme-option="sombre" aria-pressed="false">Sombre</button>
+    <div class="auth-ecran">
+        <aside class="auth-visuel">
+            <div class="auth-visuel-haut">
+                <span class="auth-visuel-logo"><x-logo :hauteur="28" /></span>
+            </div>
+
+            <div class="auth-visuel-bas">
+                <p class="auth-visuel-eyebrow"><i aria-hidden="true"></i>Transit et douane</p>
+                <p class="auth-visuel-titre">Chaque dossier, du premier document à la livraison.</p>
+
+                <ul class="auth-visuel-liste">
+                    <li>Les neuf jalons datés, partagés avec le client</li>
+                    <li>Conteneurs, franchises et documents suivis</li>
+                    <li>Facturation conforme, prête à imprimer</li>
+                </ul>
+            </div>
+        </aside>
+
+        <div class="auth-col">
+            <div class="auth-entete">
+                <div class="segmented" role="group" aria-label="Thème de l'interface">
+                    <button type="button" data-theme-option="clair" aria-pressed="true">Clair</button>
+                    <button type="button" data-theme-option="sombre" aria-pressed="false">Sombre</button>
+                </div>
+            </div>
+
+            <main class="auth-carte @yield('classe-carte')">
+                <div class="auth-marque">
+                    <x-logo :hauteur="30" />
+                </div>
+
+                @yield('contenu')
+            </main>
         </div>
     </div>
-
-    <main class="auth-carte @yield('classe-carte')">
-        <div class="auth-marque">
-            <x-logo :hauteur="30" />
-        </div>
-
-        @yield('contenu')
-    </main>
 
     <x-toasts />
 </body>

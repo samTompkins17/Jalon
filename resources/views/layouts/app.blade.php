@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="description" content="Jalon — suivi de transit et de douane au port de Lomé.">
+    <meta name="description" content="Jalon — le suivi des dossiers de transit et de douane.">
 
     <title>@hasSection('titre-onglet')@yield('titre-onglet')@else @yield('titre', 'Tableau de bord') @endif · Jalon</title>
 
@@ -57,6 +57,11 @@
             </a>
 
             <div class="agence-bloc">
+                @if ($utilisateur?->agence?->logo_path)
+                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($utilisateur->agence->logo_path) }}"
+                         alt="Logo de {{ $utilisateur->agence->nom }}"
+                         class="agence-logo">
+                @endif
                 <p class="nom truncate">{{ $utilisateur?->agence?->nom ?? 'Agence de démonstration' }}</p>
                 <p class="lieu">{{ $utilisateur?->agence?->ville ?? 'Lomé' }} ({{ $utilisateur?->agence?->pays ?? 'Togo' }})</p>
             </div>

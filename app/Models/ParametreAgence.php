@@ -52,6 +52,10 @@ class ParametreAgence extends Model
             'securite_expiration_invitation' => 7,
             'securite_inactivite_minutes' => 120,
 
+            // Intégrations : expédition des e-mails de l'agence
+            'mail_expediteur_adresse' => null,
+            'mail_expediteur_nom' => null,
+
             // Notifications hors périmètre (préférences seulement)
             'canal_whatsapp_actif' => false,
             'canal_sms_actif' => false,

@@ -449,7 +449,7 @@ class DossierController extends Controller
 
         $conteneur->evenements()->create([
             'type' => 'arrivee',
-            'libelle' => 'Arrivée au port de Lomé',
+            'libelle' => 'Arrivée au port',
             'date_evenement' => $conteneur->date_arrivee ?? today(),
             'description' => 'Conteneur enregistré sur le dossier '.$dossier->reference.'.',
         ]);

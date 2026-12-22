@@ -8,7 +8,7 @@
         $totalAgences = $agences->total();
     @endphp
 
-    <div class="grid gap-6">
+    <div class="grid gap-4">
         @if (session('lien_activation'))
             <div class="bandeau bandeau--info">
                 <x-icone nom="info" :taille="16" class="mt-0.5" />
@@ -26,7 +26,11 @@
         @if ($errors->any())
             <div class="bandeau bandeau--alerte">
                 <x-icone nom="attention" :taille="16" class="mt-0.5" />
-                <p>{{ $errors->first() }}</p>
+                <ul class="list-disc space-y-1 pl-5">
+                    @foreach ($errors->all() as $erreur)
+                        <li>{{ $erreur }}</li>
+                    @endforeach
+                </ul>
             </div>
         @endif
 
@@ -62,56 +66,56 @@
         </section>
 
         {{-- Indicateurs --------------------------------------------------- --}}
-        <section class="console-tuiles" aria-label="Indicateurs plateforme">
-            <article class="console-tuile">
+        <section class="console-tuiles console-tuiles--cinq" aria-label="Indicateurs plateforme">
+            <article class="console-tuile" data-anim="arrive" data-index="0">
                 <div class="console-tuile-inner">
                     <span class="picto picto--vert"><x-icone nom="check" :taille="18" /></span>
                     <div class="min-w-0">
-                        <p class="valeur">{{ $agencesActives }}</p>
+                        <p class="valeur"><x-anim.counter :value="$agencesActives" /></p>
                         <p class="libelle">Agences actives</p>
                         <p class="detail">Accès opérationnel</p>
                     </div>
                 </div>
             </article>
 
-            <article class="console-tuile">
+            <article class="console-tuile" data-anim="arrive" data-index="1">
                 <div class="console-tuile-inner">
                     <span class="picto picto--rose"><x-icone nom="fermer" :taille="18" /></span>
                     <div class="min-w-0">
-                        <p class="valeur">{{ $agencesSuspendues }}</p>
+                        <p class="valeur"><x-anim.counter :value="$agencesSuspendues" /></p>
                         <p class="libelle">Agences suspendues</p>
                         <p class="detail">Connexion bloquée</p>
                     </div>
                 </div>
             </article>
 
-            <article class="console-tuile">
+            <article class="console-tuile" data-anim="arrive" data-index="2">
                 <div class="console-tuile-inner">
                     <span class="picto"><x-icone nom="equipe" :taille="18" /></span>
                     <div class="min-w-0">
-                        <p class="valeur">{{ $agencesType }}</p>
+                        <p class="valeur"><x-anim.counter :value="$agencesType" /></p>
                         <p class="libelle">Agences</p>
-                        <p class="detail">Organisations enregistrées</p>
+                        <p class="detail">Organisations, hors solos</p>
                     </div>
                 </div>
             </article>
 
-            <article class="console-tuile">
+            <article class="console-tuile" data-anim="arrive" data-index="3">
                 <div class="console-tuile-inner">
                     <span class="picto"><x-icone nom="utilisateur" :taille="18" /></span>
                     <div class="min-w-0">
-                        <p class="valeur">{{ $solos }}</p>
+                        <p class="valeur"><x-anim.counter :value="$solos" /></p>
                         <p class="libelle">Solos</p>
-                        <p class="detail">Comptes indépendants</p>
+                        <p class="detail">Comptes indépendants (type solo)</p>
                     </div>
                 </div>
             </article>
 
-            <article class="console-tuile">
+            <article class="console-tuile" data-anim="arrive" data-index="4">
                 <div class="console-tuile-inner">
                     <span class="picto"><x-icone nom="calendrier" :taille="18" /></span>
                     <div class="min-w-0">
-                        <p class="valeur">{{ $demandesCeMois }}</p>
+                        <p class="valeur"><x-anim.counter :value="$demandesCeMois" /></p>
                         <p class="libelle">Demandes ce mois</p>
                         <p class="detail">Nouvelles inscriptions</p>
                     </div>
@@ -121,7 +125,7 @@
 
         {{-- Demandes d’agence --------------------------------------------- --}}
         <section id="demandes" class="grid gap-4" aria-labelledby="demandes-titre">
-            <div class="console-section-titre">
+            <div class="console-section-titre" data-anim="arrive">
                 <div>
                     <p class="etiquette">Accès plateforme</p>
                     <h2 id="demandes-titre" class="carte-titre">Demandes d’agence</h2>
@@ -211,10 +215,35 @@
                 <x-pagination :paginateur="$demandes" />
             @else
                 {{-- Liste des demandes en attente (existante) --------------- --}}
+                @if ($demandes->isNotEmpty())
+                    <form id="form-lot-demandes" method="POST" action="{{ route('plateforme.demandes.lot') }}"
+                          class="carte flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+                        @csrf
+                        <label class="case flex items-center gap-2 text-[13px]">
+                            <input type="checkbox" id="tout-selectionner">
+                            Tout sélectionner
+                        </label>
+                        <span id="compteur-selection" class="text-[12px] text-muted">0 sélectionnée(s)</span>
+                        <input name="motif_refus" type="text" maxlength="500"
+                               placeholder="Motif du refus groupé (facultatif)"
+                               aria-label="Motif du refus groupé"
+                               class="min-w-0 flex-1 rounded-lg border px-3 py-1.5 text-[13px]"
+                               style="border-color: var(--c-line); background: var(--c-white); color: var(--c-ink)">
+                        <div class="flex items-center gap-2">
+                            <button type="submit" name="action" value="approuver" class="btn btn-petit">Approuver</button>
+                            <button type="submit" name="action" value="refuser" class="btn btn-petit btn-contour">Refuser</button>
+                        </div>
+                    </form>
+                @endif
                 @forelse ($demandes as $demande)
                     <article class="console-demande">
                         <div class="console-demande-inner">
                         <div class="console-demande-tete">
+                            <label class="case flex-none">
+                                <input type="checkbox" name="ids[]" value="{{ $demande->id }}"
+                                       form="form-lot-demandes" class="lot-case"
+                                       aria-label="Sélectionner {{ $demande->nom_agence }}">
+                            </label>
                             <span class="console-monogramme" aria-hidden="true">{{ $initiales($demande->nom_agence) }}</span>
 
                             <div class="min-w-0 flex-1">
@@ -261,7 +290,8 @@
                         </div>
 
                         <div class="console-demande-actions">
-                            <form method="POST" action="{{ route('plateforme.demandes.approuver', $demande) }}">
+                            <form method="POST" action="{{ route('plateforme.demandes.approuver', $demande) }}"
+                                  data-confirmer="Approuver la demande de {{ $demande->nom_agence }} ? Cela créera l'agence, le compte administrateur et enverra l'invitation par e-mail.">
                                 @csrf
                                 <x-bouton type="submit" taille="petit" icone="check">Approuver et inviter</x-bouton>
                             </form>
@@ -302,79 +332,6 @@
 
                 <x-pagination :paginateur="$demandes" />
             @endif
-        </section>
-
-        {{-- Demandes de démonstration -------------------------------------- --}}
-        <section id="demos" class="grid gap-4" aria-labelledby="demos-titre">
-            <div class="console-section-titre">
-                <div>
-                    <p class="etiquette">Vitrine</p>
-                    <h2 id="demos-titre" class="carte-titre">Demandes de démonstration</h2>
-                    <p class="carte-sous-titre">Créneaux demandés depuis la page « Demander une démo », du plus proche au plus lointain.</p>
-                </div>
-                <span class="console-pastille">
-                    <x-icone nom="calendrier" :taille="13" />
-                    {{ $demandesDemo }} au total
-                </span>
-            </div>
-
-            <div class="carte overflow-hidden">
-                <div class="tableau-scroll">
-                    <table class="tableau">
-                        <thead>
-                            <tr>
-                                <th scope="col">Créneau demandé</th>
-                                <th scope="col">Demandeur</th>
-                                <th scope="col">Contact</th>
-                                <th scope="col">Format</th>
-                                <th scope="col">Reçue le</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse ($demos as $demo)
-                                <tr>
-                                    <td class="cellule-compacte">
-                                        <p class="font-semibold">{{ $demo->creneau_at->translatedFormat('l j F Y') }}</p>
-                                        <p class="text-[12px] text-muted">{{ $demo->creneau_at->format('H:i') }} · heure de Lomé</p>
-                                    </td>
-                                    <td>
-                                        <p class="font-medium">{{ $demo->nom }}</p>
-                                        <p class="text-[12px] text-muted">{{ $demo->agence ?: 'Sans agence' }}</p>
-                                        @if ($demo->message)
-                                            <p class="mt-1 text-[12px] text-muted">{{ \Illuminate\Support\Str::limit($demo->message, 90) }}</p>
-                                        @endif
-                                    </td>
-                                    <td class="cellule-compacte">
-                                        <p><a href="mailto:{{ $demo->email }}">{{ $demo->email }}</a></p>
-                                        <p class="text-[12px] text-muted">{{ $demo->telephone }}</p>
-                                    </td>
-                                    <td>
-                                        <x-badge :variante="$demo->format === 'presentiel' ? 'vert' : 'ambre'">
-                                            {{ $demo->libelleFormat() }}
-                                        </x-badge>
-                                    </td>
-                                    <td class="cellule-compacte text-[12px] text-muted">
-                                        {{ $demo->created_at->translatedFormat('j M Y à H:i') }}
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="5">
-                                        <x-etat-vide icone="calendrier" titre="Aucune demande de démonstration"
-                                                     texte="Les demandes envoyées depuis la vitrine apparaîtront ici avec le créneau choisi." />
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-
-                @if ($demos->hasPages())
-                    <div class="carte-corps border-t" style="border-color: var(--c-line-soft)">
-                        <x-pagination :paginateur="$demos" />
-                    </div>
-                @endif
-            </div>
         </section>
 
         {{-- Agences -------------------------------------------------------- --}}
@@ -449,7 +406,7 @@
                                                 <p class="nom truncate">{{ $agence->nom }}</p>
                                                 <p class="slug truncate">{{ $agence->slug }} · {{ ucfirst($agence->type) }}</p>
                                                 @if (! $agence->active && $agence->motif_suspension)
-                                                    <p class="text-[12px] text-muted">Motif : {{ $agence->motif_suspension }}</p>
+                                                    <p class="text-[12px] text-muted truncate" title="{{ $agence->motif_suspension }}">Motif : {{ $agence->motif_suspension }}</p>
                                                 @endif
                                                 <p class="text-[12px] text-muted">Créée le {{ $agence->created_at->translatedFormat('j M Y') }}</p>
                                             </div>
@@ -471,7 +428,7 @@
                                     </td>
                                     <td class="cellule-droite">
                                         <button type="button"
-                                                class="btn btn-petit {{ $agence->active ? 'btn-fantome' : 'btn-contour' }}"
+                                                class="btn btn-petit {{ $agence->active ? 'btn-contour' : 'btn-fantome' }}"
                                                 data-modale-ouvrir="#modale-statut-{{ $agence->id }}">
                                             {{ $agence->active ? 'Suspendre' : 'Réactiver' }}
                                         </button>
@@ -579,3 +536,40 @@
         </x-modale>
     @endforeach
 @endsection
+
+@if ($onglet === 'attente')
+    @push('scripts')
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                var form = document.getElementById('form-lot-demandes');
+                if (!form) return;
+
+                var tout = document.getElementById('tout-selectionner');
+                var compteur = document.getElementById('compteur-selection');
+                var cases = function () { return Array.prototype.slice.call(document.querySelectorAll('.lot-case')); };
+
+                var maj = function () {
+                    var coches = cases().filter(function (c) { return c.checked; });
+                    if (compteur) compteur.textContent = coches.length + ' sélectionnée(s)';
+                    if (tout) tout.checked = coches.length > 0 && coches.length === cases().length;
+                };
+
+                if (tout) tout.addEventListener('change', function () {
+                    cases().forEach(function (c) { c.checked = tout.checked; });
+                    maj();
+                });
+                cases().forEach(function (c) { c.addEventListener('change', maj); });
+
+                form.addEventListener('submit', function (e) {
+                    var coches = cases().filter(function (c) { return c.checked; });
+                    if (coches.length === 0) { e.preventDefault(); return; }
+                    var action = (e.submitter && e.submitter.value === 'refuser') ? 'refuser' : 'approuver';
+                    var message = action === 'approuver'
+                        ? 'Approuver ' + coches.length + ' demande(s) ? Les agences, comptes et invitations seront créés.'
+                        : 'Refuser ' + coches.length + ' demande(s) ?';
+                    if (!window.confirm(message)) e.preventDefault();
+                });
+            });
+        </script>
+    @endpush
+@endif

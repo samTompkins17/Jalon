@@ -7,7 +7,7 @@
 @endsection
 
 @section('sous-titre')
-    {{ $dossier->client?->nom }} · {{ $dossier->regime?->nom }} · Port de Lomé
+    {{ $dossier->client?->nom }} · {{ $dossier->regime?->nom }}
 @endsection
 
 @section('fil')

@@ -4,8 +4,8 @@
 @section('classe-carte', 'auth-carte--large')
 
 @section('contenu')
-    <h1 class="auth-titre" style="font-size: clamp(32px, 4.4vw, 44px)">Créer mon espace</h1>
-    <p class="auth-sous-titre">Gestion et suivi de dossiers douaniers au Port de Lomé</p>
+    <h1 class="auth-titre" style="font-size: clamp(26px, 3.4vw, 34px)">Créer mon espace</h1>
+    <p class="auth-sous-titre">Gestion et suivi de dossiers douaniers</p>
 
     <p class="champ-label">Vous êtes…</p>
 

@@ -276,8 +276,16 @@ class FactureController extends Controller
 
         $facture->load(['lignes', 'paiements', 'client', 'dossier', 'emetteur', 'agence']);
 
+        $agenceId = $facture->agence?->id;
+
         return view('facturation.imprimable', [
             'facture' => $facture,
+            'mentionTva' => $agenceId
+                ? \App\Models\ParametreAgence::valeur($agenceId, 'facture_mention_tva', true)
+                : true,
+            'piedPage' => $agenceId
+                ? \App\Models\ParametreAgence::valeur($agenceId, 'facture_pied_page')
+                : null,
         ]);
     }
 

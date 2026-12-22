@@ -8,9 +8,9 @@ use App\Mail\InvitationEmployeMail;
 use App\Models\Invitation;
 use App\Models\ParametreAgence;
 use App\Models\User;
+use App\Support\ExpediteurMail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -112,12 +112,15 @@ class EquipeController extends Controller
             'invited_by' => $utilisateur->id,
         ]);
 
-        $this->envoyer($invitation);
+        $envoye = $this->envoyer($invitation);
 
-        return redirect()
+        $redirection = redirect()
             ->route('equipe.index')
-            ->with('succes', 'Invitation envoyée à '.$membre->email.' (valable 7 jours).')
             ->with('lien_invitation', route('activation.show', $invitation->token));
+
+        return $envoye
+            ? $redirection->with('succes', 'Invitation envoyée à '.$membre->email.' (valable '.$joursInvitation.' jours).')
+            : $redirection->with('erreur', "L'invitation de ".$membre->email." est créée, mais l'e-mail n'a pas pu être envoyé. Transmettez-lui le lien d'activation ci-dessous.");
     }
 
     public function renvoyer(Request $request, Invitation $invitation): RedirectResponse
@@ -134,12 +137,15 @@ class EquipeController extends Controller
             'expires_at' => now()->addDays($joursInvitation),
         ])->save();
 
-        $this->envoyer($invitation);
+        $envoye = $this->envoyer($invitation);
 
-        return redirect()
+        $redirection = redirect()
             ->route('equipe.index')
-            ->with('succes', 'Invitation renvoyée à '.$invitation->email.' (valable 7 jours).')
             ->with('lien_invitation', route('activation.show', $invitation->token));
+
+        return $envoye
+            ? $redirection->with('succes', 'Invitation renvoyée à '.$invitation->email.' (valable '.$joursInvitation.' jours).')
+            : $redirection->with('erreur', "L'invitation de ".$invitation->email." est renouvelée, mais l'e-mail n'a pas pu être envoyé. Transmettez-lui le lien d'activation ci-dessous.");
     }
 
     public function annuler(Request $request, Invitation $invitation): RedirectResponse
@@ -198,9 +204,15 @@ class EquipeController extends Controller
         return redirect()->route('equipe.index')->with('succes', 'Rôle de '.$membre->nom.' mis à jour.');
     }
 
-    private function envoyer(Invitation $invitation): void
+    /** Envoie (ou rejoue) l'invitation ; renvoie faux si aucun e-mail n'est parti. */
+    private function envoyer(Invitation $invitation): bool
     {
-        Mail::to($invitation->email)->send(new InvitationEmployeMail($invitation));
+        return ExpediteurMail::envoyer(
+            fn () => new InvitationEmployeMail($invitation),
+            $invitation->agence,
+            $invitation->email,
+            'invitation de membre',
+        );
     }
 
     private function autoriser(Request $request): void

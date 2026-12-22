@@ -2,6 +2,8 @@
 
 @section('titre', 'Journal des actions')
 
+@section('sous-titre', 'Historique des décisions prises sur la plateforme : approbations, suspensions et notes.')
+
 @section('contenu')
     @php
         $libellesActions = [
@@ -25,7 +27,7 @@
     @endphp
 
     <section class="grid gap-4" aria-labelledby="journal-titre">
-        <div class="console-section-titre">
+        <div class="console-section-titre" data-anim="arrive">
             <div>
                 <p class="etiquette">Supervision</p>
                 <h2 id="journal-titre" class="carte-titre">Journal des actions de la plateforme</h2>
@@ -39,7 +41,7 @@
             </span>
         </div>
 
-        <div class="carte overflow-hidden">
+        <div class="carte overflow-hidden" data-anim="arrive">
             <div class="tableau-scroll">
                 <table class="tableau">
                     <thead>
@@ -72,7 +74,18 @@
                                 </td>
                                 <td class="cellule-compacte">
                                     @if ($entree->cible_libelle)
-                                        <p class="font-medium">{{ $entree->cible_libelle }}</p>
+                                        @php
+                                            $lienCible = match ($entree->cible_type) {
+                                                'agence' => route('plateforme.index', ['recherche' => $entree->cible_libelle]),
+                                                'demande_agence' => route('plateforme.index', ['onglet' => 'traitees']),
+                                                default => null,
+                                            };
+                                        @endphp
+                                        @if ($lienCible)
+                                            <a href="{{ $lienCible }}" class="font-medium hover:underline">{{ $entree->cible_libelle }}</a>
+                                        @else
+                                            <p class="font-medium">{{ $entree->cible_libelle }}</p>
+                                        @endif
                                         @if ($entree->cible_type)
                                             <p class="text-[12px] text-muted">{{ $libellesCibles[$entree->cible_type] ?? $entree->cible_type }}</p>
                                         @endif

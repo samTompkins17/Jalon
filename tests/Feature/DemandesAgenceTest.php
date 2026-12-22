@@ -136,6 +136,122 @@ class DemandesAgenceTest extends TestCase
         ]);
     }
 
+    public function test_notes_et_contact_sont_enregistres_sur_la_demande(): void
+    {
+        $superAdmin = $this->creerSuperAdmin();
+        $demande = $this->creerDemande();
+
+        $this->actingAs($superAdmin)
+            ->post(route('plateforme.demandes.notes', $demande), [
+                'notes' => 'A relancer la semaine prochaine.',
+                'dernier_contact_at' => '2026-11-20',
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('demandes_agence', [
+            'id' => $demande->id,
+            'notes' => 'A relancer la semaine prochaine.',
+        ]);
+        $this->assertNotNull($demande->fresh()->dernier_contact_at);
+        $this->assertDatabaseHas('journal_plateforme', [
+            'action' => 'notes_modifiees',
+        ]);
+    }
+
+    public function test_les_actions_sont_journalisees(): void
+    {
+        $superAdmin = $this->creerSuperAdmin();
+        $demande = $this->creerDemande();
+
+        $this->actingAs($superAdmin)
+            ->post(route('plateforme.demandes.refuser', $demande), [
+                'motif_refus' => 'Dossier incomplet',
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('journal_plateforme', [
+            'user_id' => $superAdmin->id,
+            'action' => 'demande_refusee',
+            'cible_id' => $demande->id,
+        ]);
+    }
+
+    public function test_le_journal_est_accessible_au_super_admin(): void
+    {
+        $superAdmin = $this->creerSuperAdmin();
+
+        $this->actingAs($superAdmin)
+            ->get(route('plateforme.journal'))
+            ->assertOk()
+            ->assertSee('Journal des actions');
+    }
+
+    public function test_les_filtres_agences_reduisent_la_liste(): void
+    {
+        $superAdmin = $this->creerSuperAdmin();
+        $agenceSolo = $this->creerAgence([
+            'nom' => 'Solo Visible Test',
+            'type' => 'solo',
+            'active' => true,
+        ]);
+        $agenceSuspendue = $this->creerAgence([
+            'nom' => 'Agence Suspendue Test',
+            'type' => 'agence',
+            'active' => false,
+        ]);
+
+        $this->actingAs($superAdmin)
+            ->get(route('plateforme.index', ['type' => 'solo', 'statut' => 'actives']))
+            ->assertOk()
+            ->assertSee('Solo Visible Test')
+            ->assertDontSee('Agence Suspendue Test');
+    }
+
+    public function test_les_onglets_separent_demandes_en_attente_et_traitees(): void
+    {
+        $superAdmin = $this->creerSuperAdmin();
+        $enAttente = $this->creerDemande();
+        $traitee = DemandeAgence::create([
+            'nom_agence' => 'Agence Deja Traitee',
+            'nom_contact' => 'Contact Test',
+            'email' => 'traitee-'.Str::uuid().'@example.test',
+            'telephone' => '+228 90 00 00 03',
+            'statut' => 'refusee',
+            'traitee_at' => now(),
+        ]);
+
+        $this->actingAs($superAdmin)
+            ->get(route('plateforme.index', ['onglet' => 'attente']))
+            ->assertOk()
+            ->assertSee($enAttente->nom_agence)
+            ->assertDontSee($traitee->nom_agence);
+
+        $this->actingAs($superAdmin)
+            ->get(route('plateforme.index', ['onglet' => 'traitees']))
+            ->assertOk()
+            ->assertSee($traitee->nom_agence)
+            ->assertDontSee($enAttente->nom_agence);
+    }
+
+    public function test_le_tableau_de_bord_plateforme_est_accessible(): void
+    {
+        $superAdmin = $this->creerSuperAdmin();
+
+        $this->actingAs($superAdmin)
+            ->get(route('plateforme.tableau-de-bord'))
+            ->assertOk()
+            ->assertSee('Inscriptions par mois');
+    }
+
+    public function test_un_parametre_invalide_est_rejete(): void
+    {
+        $superAdmin = $this->creerSuperAdmin();
+
+        $this->actingAs($superAdmin)
+            ->get(route('plateforme.index', ['statut' => 'inconnu']))
+            ->assertSessionHasErrors('statut');
+    }
+
     private function creerAgence(array $attributs = []): Agence
     {
         return Agence::create(array_merge([

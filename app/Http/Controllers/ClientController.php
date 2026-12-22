@@ -10,9 +10,9 @@ use App\Models\Invitation;
 use App\Models\User;
 use App\Services\JournalService;
 use App\Services\ReferenceService;
+use App\Support\ExpediteurMail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -125,11 +125,15 @@ class ClientController extends Controller
         $journal->enregistrer('Création client', 'Client '.$client->nom.' ajouté au répertoire.', null, $request->user(), $client);
 
         if ($request->boolean('inviter') && $client->email) {
-            $this->inviter($client, $request->user());
+            $envoye = $this->inviter($client, $request->user());
 
-            return redirect()
-                ->route('clients.show', $client)
-                ->with('succes', 'Client créé. Une invitation à l\'espace client a été envoyée à '.$client->email.'.');
+            return $envoye
+                ? redirect()
+                    ->route('clients.show', $client)
+                    ->with('succes', 'Client créé. Une invitation à l\'espace client a été envoyée à '.$client->email.'.')
+                : redirect()
+                    ->route('clients.show', $client)
+                    ->with('erreur', 'Client créé, mais l\'invitation n\'a pas pu être envoyée à '.$client->email.'. Vous pouvez renvoyer l\'invitation depuis sa fiche.');
         }
 
         return redirect()
@@ -187,9 +191,11 @@ class ClientController extends Controller
             return back()->with('erreur', 'Renseignez d\'abord une adresse e-mail pour ce client.');
         }
 
-        $this->inviter($client, $request->user());
+        $envoye = $this->inviter($client, $request->user());
 
-        return back()->with('succes', 'Invitation renvoyée à '.$client->email.' (valable 7 jours).');
+        return $envoye
+            ? back()->with('succes', 'Invitation renvoyée à '.$client->email.' (valable 7 jours).')
+            : back()->with('erreur', "L'invitation n'a pas pu être envoyée à ".$client->email.'. Réessayez dans un instant.');
     }
 
     // ------------------------------------------------------------------ Aides
@@ -217,7 +223,8 @@ class ClientController extends Controller
         ]);
     }
 
-    private function inviter(Client $client, User $auteur): void
+    /** Envoie (ou rejoue) l'invitation ; renvoie faux si aucun e-mail n'est parti. */
+    private function inviter(Client $client, User $auteur): bool
     {
         $utilisateur = $client->utilisateur ?? User::create([
             'agence_id' => $client->agence_id,
@@ -251,7 +258,12 @@ class ClientController extends Controller
             ]);
         }
 
-        Mail::to($invitation->email)->send(new InvitationEmployeMail($invitation));
+        return ExpediteurMail::envoyer(
+            fn () => new InvitationEmployeMail($invitation),
+            $invitation->agence,
+            $invitation->email,
+            'invitation de client',
+        );
     }
 
     private function autoriser(Request $request): void

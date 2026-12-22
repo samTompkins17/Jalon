@@ -13,7 +13,7 @@
                 <p style="margin:16px 0;">Bonjour {{ $invitation->nom }},</p>
                 <p style="margin:16px 0;">
                     {{ $auteur ? $auteur.' vous a invité' : 'Vous avez été invité' }} à rejoindre l'espace
-                    de suivi de transit et de douane de {{ $invitation->agence?->nom }} en tant que
+                    de suivi de {{ $invitation->agence?->nom }} en tant que
                     <strong>{{ $invitation->role->label() }}</strong>.
                 </p>
                 <p style="margin:16px 0;">Ce lien est personnel et valable 7 jours :</p>

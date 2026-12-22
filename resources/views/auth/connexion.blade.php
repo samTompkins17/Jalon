@@ -4,7 +4,6 @@
 
 @section('contenu')
     <h1 class="auth-titre">Connexion</h1>
-    <p class="auth-sous-titre">Suivi de transit et douane · Port de Lomé</p>
 
     <form method="POST" action="{{ route('connexion.store') }}" novalidate>
         @csrf
