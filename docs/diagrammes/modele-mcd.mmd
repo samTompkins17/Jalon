@@ -1,93 +1,57 @@
 flowchart LR
-  %% MCD — qui utilise quoi, de gauche à droite :
-  %%   LES UTILISATEURS → LES MODULES DE L'APPLICATION → CE QU'ILS CONTIENNENT
-  %%
-  %% Pointillés = « utilise / gère ». Plein = relation entre données,
-  %% avec cardinalités aux extrémités : (0,N) aucun ou plusieurs,
-  %% (1,1) exactement un, (0,1) au plus un.
+  %% MCD — présentation Merise.
+  %% Rectangles = entités (attributs dedans, PK = clé primaire).
+  %% Losanges = relations (verbe dedans).
+  %% Cardinalités aux extrémités : (x,y) près de A = occurrences de A par occurrence de l'autre.
+  %% 0 = aucun, 1 = un seul, N = plusieurs.
 
-  subgraph GENS["LES UTILISATEURS"]
-    direction TB
-    ADMIN["Administrateur d'agence"]
-    TRANSITAIRE["Transitaire"]
-    COMPTABLE["Comptable"]
-    SOLO["Transitaire solo<br/>(tout seul)"]
-    CLIENTU["Client<br/>(sans compte)"]
-    SUPERADMIN["Super admin<br/>Jalon"]
-  end
+  AGENCE["AGENCE<br/>──────────────<br/>id_agence PK<br/>nom<br/>type (solo/agence)<br/>devise"]
+  UTILISATEUR["UTILISATEUR<br/>──────────────<br/>id_utilisateur PK<br/>nom<br/>email<br/>role"]
+  CLIENT["CLIENT<br/>──────────────<br/>id_client PK<br/>code<br/>nom<br/>email"]
+  REGIME["REGIME<br/>──────────────<br/>id_regime PK<br/>libelle"]
+  DOSSIER["DOSSIER<br/>──────────────<br/>id_dossier PK<br/>reference<br/>code_suivi<br/>jalon_actuel"]
+  DOCUMENT["DOCUMENT<br/>──────────────<br/>id_document PK<br/>type<br/>nom_original<br/>valide"]
+  CONTENEUR["CONTENEUR<br/>──────────────<br/>id_conteneur PK<br/>numero<br/>statut<br/>fin_franchise"]
+  COUT["COUT<br/>──────────────<br/>id_cout PK<br/>libelle<br/>categorie<br/>montant"]
+  FACTURE["FACTURE<br/>──────────────<br/>id_facture PK<br/>numero<br/>statut<br/>total"]
+  PAIEMENT["PAIEMENT<br/>──────────────<br/>id_paiement PK<br/>montant<br/>mode<br/>date"]
+  ALERTE["ALERTE<br/>──────────────<br/>id_alerte PK<br/>type<br/>gravite<br/>echeance"]
 
-  subgraph MODULES["LES MODULES DE L'APPLICATION"]
-    direction TB
+  UTILISATEUR -->|"(0,N)"| R1{{"travaille pour"}}
+  R1 -->|"(1,1)"| AGENCE
 
-    subgraph M1["MODULE · DOSSIERS & SUIVI"]
-      direction TB
-      DOSSIER["Dossier<br/>9 jalons datés"]
-      DOCUMENT["Documents"]
-      CONTENEUR["Conteneurs<br/>franchise J-2/J-1/J0"]
-      COUT["Coûts"]
-    end
+  CLIENT -->|"(0,N)"| R2{{"est client de"}}
+  R2 -->|"(1,1)"| AGENCE
 
-    subgraph M2["MODULE · FACTURATION"]
-      direction TB
-      FACTURE["Factures"]
-      PAIEMENT["Paiements"]
-    end
+  DOSSIER -->|"(0,N)"| R3{{"concerne"}}
+  R3 -->|"(1,1)"| CLIENT
 
-    subgraph M3["MODULE · CLIENTS & PORTAIL"]
-      direction TB
-      FICHECLIENT["Fiche client"]
-      PORTAIL["Portail client<br/>code de suivi public"]
-    end
+  DOSSIER -->|"(0,N)"| R4{{"appartient à"}}
+  R4 -->|"(1,1)"| AGENCE
 
-    subgraph M4["MODULE · ALERTES"]
-      direction TB
-      ALERTE["Alertes franchise,<br/>document, paiement"]
-    end
+  DOSSIER -->|"(0,N)"| R5{{"est rattaché à"}}
+  R5 -->|"(1,1)"| REGIME
 
-    subgraph M5["MODULE · ÉQUIPE & PARAMÈTRES"]
-      direction TB
-      AGENCE["Agence<br/>(cabinet ou solo)"]
-      EQUIPE["Équipe & invitations"]
-      PARAMETRES["Paramètres"]
-    end
+  DOSSIER -->|"(0,N)"| R6{{"est traité par"}}
+  R6 -->|"(1,1)"| UTILISATEUR
 
-    subgraph M6["MODULE · SUPERVISION"]
-      direction TB
-      DEMANDE["Demandes d'accès agence"]
-      JOURNAL["Journal d'audit"]
-    end
-  end
+  DOCUMENT -->|"(0,N)"| R7{{"appartient au"}}
+  R7 -->|"(1,1)"| DOSSIER
 
-  ADMIN -.->|"gère"| M1
-  TRANSITAIRE -.->|"gère"| M1
-  SOLO -.->|"gère"| M1
-  COMPTABLE -.->|"gère"| M2
-  ADMIN -.->|"gère"| M2
-  SOLO -.->|"gère"| M2
-  ADMIN -.->|"gère"| M3
-  TRANSITAIRE -.->|"gère"| M3
-  SOLO -.->|"gère"| M3
-  CLIENTU -.->|"consulte"| M3
-  ADMIN -.->|"gère"| M4
-  TRANSITAIRE -.->|"gère"| M4
-  SOLO -.->|"gère"| M4
-  COMPTABLE -.->|"gère"| M4
-  ADMIN -.->|"gère"| M5
-  SOLO -.->|"gère (équipe en lecture seule)"| M5
-  SUPERADMIN -.->|"traite"| M6
-  SUPERADMIN -.->|"supervise"| M5
+  CONTENEUR -->|"(0,N)"| R8{{"appartient au"}}
+  R8 -->|"(1,1)"| DOSSIER
 
-  DOSSIER -->|"(0,N)"| D1{{"contient"}}
-  D1 -->|"(1,1)"| DOCUMENT
-  DOSSIER -->|"(0,N)"| D2{{"contient"}}
-  D2 -->|"(1,1)"| CONTENEUR
-  DOSSIER -->|"(0,N)"| D3{{"cumule"}}
-  D3 -->|"(1,1)"| COUT
-  CONTENEUR -->|"(0,N)"| D4{{"déclenche"}}
-  D4 -->|"(0,1)"| ALERTE
-  DOSSIER -->|"(0,N)"| D5{{"donne lieu à"}}
-  D5 -->|"(0,1)"| FACTURE
-  FACTURE -->|"(0,N)"| D6{{"est réglée par"}}
-  D6 -->|"(1,1)"| PAIEMENT
-  FICHECLIENT -->|"(0,N)"| D7{{"possède"}}
-  D7 -->|"(1,1)"| DOSSIER
+  COUT -->|"(0,N)"| R9{{"appartient au"}}
+  R9 -->|"(1,1)"| DOSSIER
+
+  ALERTE -->|"(0,N)"| R10{{"concerne"}}
+  R10 -->|"(0,1)"| CONTENEUR
+
+  FACTURE -->|"(0,N)"| R11{{"concerne"}}
+  R11 -->|"(1,1)"| CLIENT
+
+  FACTURE -->|"(0,N)"| R12{{"concerne"}}
+  R12 -->|"(0,1)"| DOSSIER
+
+  PAIEMENT -->|"(0,N)"| R13{{"règle"}}
+  R13 -->|"(1,1)"| FACTURE
