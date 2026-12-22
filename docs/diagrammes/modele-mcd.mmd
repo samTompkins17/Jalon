@@ -1,76 +1,25 @@
 flowchart LR
-  %% MCD au format Merise.
-  %% Chaque libellé suit : "verbe (card_entité_gauche ; card_entité_droite)"
-  %% où card_entité_gauche = nombre d'occurrences de l'entité de gauche
-  %% associées à une occurrence de l'entité de droite (et inversement).
+  %% MCD simplifié — notions métier uniquement.
+  %% Lecture des libellés : « verbe (card_gauche ; card_droite) »
+  %% 0 = aucun, 1 = un seul, N = plusieurs.
+  %% Exemple : « DOSSIER → CLIENT : concerne (0,N)-(1,1) »
+  %% signifie qu'un client possède 0 à N dossiers
+  %% et qu'un dossier appartient à exactement 1 client.
 
-  subgraph ENTITES["Entités"]
-    direction TB
-    AGENCES["AGENCES"]
-    USERS["USERS"]
-    CLIENTS["CLIENTS"]
-    REGIMES["REGIMES"]
-    JALONS["JALONS_CONFIG"]
-    DOSSIERS["DOSSIERS"]
-    HISTOS["HISTORIQUE_STATUTS"]
-    DOCS["DOCUMENTS"]
-    CONTENEURS["CONTENEURS"]
-    EVENEMENTS["EVENEMENTS_CONTENEUR"]
-    COUTS["COUTS"]
-    FACTURES["FACTURES"]
-    LIGNES["FACTURE_LIGNES"]
-    PAIEMENTS["PAIEMENTS"]
-    FRANCHISES["REGIMES_FRANCHISE"]
-    REQUIS["DOCUMENTS_REQUIS_PAR_REGIME"]
-    ALERTES["ALERTES"]
-    NOTIFS["NOTIFICATIONS"]
-    PARAMS["PARAMETRES_AGENCE"]
-    INVITATIONS["INVITATIONS"]
-    JOURNAL["JOURNAL_ACTIVITE"]
-    JOURNAL_P["JOURNAL_PLATEFORME"]
-    DEMANDES["DEMANDES_AGENCE"]
-    DEMOS["DEMANDES_DEMO"]
-  end
+  AGENCE["AGENCE"]
+  UTILISATEUR["UTILISATEUR<br/>(employé de l'agence)"]
+  CLIENT["CLIENT"]
+  DOSSIER["DOSSIER<br/>(dossier de transit)"]
+  CONTENEUR["CONTENEUR"]
+  FACTURE["FACTURE"]
+  ALERTE["ALERTE<br/>(franchise, document…)"]
 
-  USERS -->|"appartient à (0,N)-(0,1)"| AGENCES
-  USERS -->|"est le compte portail de (0,1)-(0,1)"| CLIENTS
-  CLIENTS -->|"est suivi par (0,N)-(1,1)"| USERS
-  DOSSIERS -->|"appartient à (0,N)-(1,1)"| AGENCES
-  DOSSIERS -->|"concerne (0,N)-(1,1)"| CLIENTS
-  DOSSIERS -->|"est traité par (0,N)-(1,1)"| USERS
-  DOSSIERS -->|"est régi par (0,N)-(1,1)"| REGIMES
-  HISTOS -->|"appartient à (0,N)-(1,1)"| DOSSIERS
-  HISTOS -->|"a été écrit par (0,N)-(0,1)"| USERS
-  DOCS -->|"appartient à (0,N)-(1,1)"| DOSSIERS
-  DOCS -->|"a été validé par (0,N)-(0,1)"| USERS
-  DOCS -->|"a été ajouté par (0,N)-(0,1)"| USERS
-  CONTENEURS -->|"appartient à (0,N)-(1,1)"| DOSSIERS
-  EVENEMENTS -->|"appartient à (0,N)-(1,1)"| CONTENEURS
-  EVENEMENTS -->|"a été écrit par (0,N)-(0,1)"| USERS
-  COUTS -->|"appartient à (0,N)-(1,1)"| DOSSIERS
-  COUTS -->|"a été saisi par (0,N)-(0,1)"| USERS
-  FACTURES -->|"appartient à (0,N)-(1,1)"| AGENCES
-  FACTURES -->|"concerne (0,N)-(1,1)"| CLIENTS
-  FACTURES -->|"concerne (0,N)-(0,1)"| DOSSIERS
-  FACTURES -->|"a été émise par (0,N)-(0,1)"| USERS
-  LIGNES -->|"détaille (0,N)-(1,1)"| FACTURES
-  PAIEMENTS -->|"régle (0,N)-(1,1)"| FACTURES
-  PAIEMENTS -->|"a été enregistré par (0,N)-(0,1)"| USERS
-  FRANCHISES -->|"définit la franchise de (0,N)-(1,1)"| REGIMES
-  REQUIS -->|"est exigé par (0,N)-(1,1)"| REGIMES
-  ALERTES -->|"appartient à (0,N)-(1,1)"| AGENCES
-  ALERTES -->|"concerne (0,N)-(0,1)"| DOSSIERS
-  ALERTES -->|"concerne (0,N)-(0,1)"| CONTENEURS
-  NOTIFS -->|"est reçue par (0,N)-(1,1)"| USERS
-  NOTIFS -->|"provient de (0,N)-(0,1)"| ALERTES
-  PARAMS -->|"paramètre (0,N)-(1,1)"| AGENCES
-  INVITATIONS -->|"appartient à (0,N)-(1,1)"| AGENCES
-  INVITATIONS -->|"est destinée à (0,N)-(0,1)"| USERS
-  INVITATIONS -->|"est destinée à (0,N)-(0,1)"| CLIENTS
-  INVITATIONS -->|"a été émise par (0,N)-(0,1)"| USERS
-  JOURNAL -->|"appartient à (0,N)-(1,1)"| AGENCES
-  JOURNAL -->|"a été écrit par (0,N)-(0,1)"| USERS
-  JOURNAL -->|"concerne (0,N)-(0,1)"| DOSSIERS
-  JOURNAL_P -->|"a été écrit par (0,N)-(0,1)"| USERS
-  DEMANDES -->|"aboutit à (0,1)-(0,N)"| AGENCES
-  DEMANDES -->|"a été traitée par (0,N)-(0,1)"| USERS
+  UTILISATEUR -->|"travaille pour (0,N)-(1,1)"| AGENCE
+  CLIENT -->|"est client de (0,N)-(1,1)"| AGENCE
+  DOSSIER -->|"concerne (0,N)-(1,1)"| CLIENT
+  DOSSIER -->|"appartient à (0,N)-(1,1)"| AGENCE
+  DOSSIER -->|"est traité par (0,N)-(1,1)"| UTILISATEUR
+  CONTENEUR -->|"appartient à (0,N)-(1,1)"| DOSSIER
+  FACTURE -->|"concerne (0,N)-(1,1)"| CLIENT
+  FACTURE -->|"concerne (0,N)-(0,1)"| DOSSIER
+  ALERTE -->|"concerne (0,N)-(0,1)"| CONTENEUR
