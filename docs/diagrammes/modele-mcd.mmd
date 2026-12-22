@@ -1,22 +1,26 @@
 flowchart LR
-  %% MCD simplifié — présentation Merise, dans l'ordre du parcours métier :
-  %% Agence → Client → Dossier → Documents & Conteneurs → Facture → Paiement → Alerte.
-  %%
-  %% Les cardinalités (min,max) sont aux extrémités, près de chaque entité :
-  %% (x,y) près de A = nombre d'occurrences de A pour une occurrence de l'autre entité.
+  %% MCD — logique métier de Jalon.
+  %% Losanges pleins = relations de données (ce que le système contient).
+  %% Pointillés = droits de gestion, selon le rôle de l'utilisateur.
+  %% Cardinalités aux extrémités : (x,y) près de A = occurrences de A par occurrence de l'autre.
   %% 0 = aucun, 1 = un seul, N = plusieurs.
 
-  AGENCE["AGENCE<br/>(type : solo ou agence)"]
-  UTILISATEUR["UTILISATEUR<br/>(employé, ou transitaire solo<br/>qui cumule les rôles)"]
-  CLIENT["CLIENT"]
-  DOSSIER["DOSSIER<br/>(dossier de transit)"]
-  DOCUMENT["DOCUMENT<br/>(pièce du dossier)"]
-  CONTENEUR["CONTENEUR"]
-  FACTURE["FACTURE"]
-  PAIEMENT["PAIEMENT"]
-  ALERTE["ALERTE<br/>(franchise, document…)"]
+  subgraph DONNEES["Ce que le système contient"]
+    direction TB
+    AGENCE["AGENCE<br/>(type : solo ou agence)"]
+    UTILISATEUR["UTILISATEUR<br/>admin · transitaire · comptable · solo"]
+    CLIENT["CLIENT"]
+    REGIME["RÉGIME DOUANIER"]
+    DOSSIER["DOSSIER<br/>(9 jalons datés)"]
+    DOCUMENT["DOCUMENT"]
+    CONTENEUR["CONTENEUR"]
+    COUT["COÛT"]
+    FACTURE["FACTURE"]
+    PAIEMENT["PAIEMENT"]
+    ALERTE["ALERTE"]
+  end
 
-  UTILISATEUR -->|"travaille pour (0,N)-(1,1)<br/>un solo est seul dans son agence"| R1{{"travaille pour"}}
+  UTILISATEUR -->|"(0,N)"| R1{{"travaille pour"}}
   R1 -->|"(1,1)"| AGENCE
 
   CLIENT -->|"(0,N)"| R2{{"est client de"}}
@@ -28,23 +32,44 @@ flowchart LR
   DOSSIER -->|"(0,N)"| R4{{"appartient à"}}
   R4 -->|"(1,1)"| AGENCE
 
-  DOSSIER -->|"(0,N)"| R5{{"est traité par"}}
-  R5 -->|"(1,1)"| UTILISATEUR
+  DOSSIER -->|"(0,N)"| R5{{"est rattaché à"}}
+  R5 -->|"(1,1)"| REGIME
 
-  DOCUMENT -->|"(0,N)"| R6{{"appartient au"}}
-  R6 -->|"(1,1)"| DOSSIER
+  DOSSIER -->|"(0,N)"| R6{{"est traité par"}}
+  R6 -->|"(1,1)"| UTILISATEUR
 
-  CONTENEUR -->|"(0,N)"| R7{{"appartient au"}}
+  DOCUMENT -->|"(0,N)"| R7{{"appartient au"}}
   R7 -->|"(1,1)"| DOSSIER
 
-  FACTURE -->|"(0,N)"| R8{{"concerne"}}
-  R8 -->|"(1,1)"| CLIENT
+  CONTENEUR -->|"(0,N)"| R8{{"appartient au"}}
+  R8 -->|"(1,1)"| DOSSIER
 
-  FACTURE -->|"(0,N)"| R9{{"concerne"}}
-  R9 -->|"(0,1)"| DOSSIER
+  COUT -->|"(0,N)"| R9{{"appartient au"}}
+  R9 -->|"(1,1)"| DOSSIER
 
-  PAIEMENT -->|"(0,N)"| R10{{"régle"}}
-  R10 -->|"(1,1)"| FACTURE
+  FACTURE -->|"(0,N)"| R10{{"concerne"}}
+  R10 -->|"(1,1)"| CLIENT
 
-  ALERTE -->|"(0,N)"| R11{{"concerne"}}
-  R11 -->|"(0,1)"| CONTENEUR
+  FACTURE -->|"(0,N)"| R11{{"concerne"}}
+  R11 -->|"(0,1)"| DOSSIER
+
+  PAIEMENT -->|"(0,N)"| R12{{"règle"}}
+  R12 -->|"(1,1)"| FACTURE
+
+  ALERTE -->|"(0,N)"| R13{{"concerne"}}
+  R13 -->|"(0,1)"| CONTENEUR
+
+  CLIENT -->|"(0,N)"| R14{{"consulte sans compte"}}
+  R14 -->|"(1,1)"| DOSSIER
+
+  subgraph DROITS["Qui gère quoi (selon le rôle)"]
+    direction TB
+    G1["DOSSIER · CONTENEUR · DOCUMENTS"]
+    G2["FACTURE · PAIEMENT"]
+    G3["ÉQUIPE · PARAMÈTRES"]
+  end
+
+  UTILISATEUR -.->|"gère : transitaire, admin, solo"| G1
+  UTILISATEUR -.->|"gère : comptable, admin, solo"| G2
+  UTILISATEUR -.->|"gère : admin, solo (équipe = admin seul)"| G3
+  UTILISATEUR -.->|"recule un jalon : admin seul"| DOSSIER
