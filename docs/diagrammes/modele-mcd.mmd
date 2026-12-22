@@ -1,75 +1,63 @@
 flowchart LR
-  %% MCD — logique métier de Jalon.
-  %% Losanges pleins = relations de données (ce que le système contient).
-  %% Pointillés = droits de gestion, selon le rôle de l'utilisateur.
-  %% Cardinalités aux extrémités : (x,y) près de A = occurrences de A par occurrence de l'autre.
-  %% 0 = aucun, 1 = un seul, N = plusieurs.
+  %% MCD — version grand public.
+  %% Chaque losange est une relation, formulée avec un verbe simple.
+  %% Les cardinalités aux extrémités se lisent :
+  %%   (0,N) = « aucun ou plusieurs » · (1,1) = « exactement un » · (0,1) = « au plus un »
+  %% Exemple : DOSSIER ◆ « contient » CONTENEUR
+  %%   (0,N) côté DOSSIER = un dossier contient 0 à N conteneurs
+  %%   (1,1) côté CONTENEUR = un conteneur appartient à 1 seul dossier
 
-  subgraph DONNEES["Ce que le système contient"]
-    direction TB
-    AGENCE["AGENCE<br/>(type : solo ou agence)"]
-    UTILISATEUR["UTILISATEUR<br/>admin · transitaire · comptable · solo"]
-    CLIENT["CLIENT"]
-    REGIME["RÉGIME DOUANIER"]
-    DOSSIER["DOSSIER<br/>(9 jalons datés)"]
-    DOCUMENT["DOCUMENT"]
-    CONTENEUR["CONTENEUR"]
-    COUT["COÛT"]
-    FACTURE["FACTURE"]
-    PAIEMENT["PAIEMENT"]
-    ALERTE["ALERTE"]
-  end
+  AGENCE["AGENCE<br/>le cabinet de transit,<br/>ou le transitaire seul"]
+  CLIENT["CLIENT<br/>celui qui fait venir<br/>sa marchandise"]
+  DOSSIER["DOSSIER<br/>le suivi d'une marchandise<br/>en 9 étapes datées"]
+  DOCUMENT["DOCUMENT<br/>les pièces fournies"]
+  CONTENEUR["CONTENEUR<br/>la marchandise, avec sa date<br/>limite de franchise"]
+  FACTURE["FACTURE<br/>la note à payer"]
+  PAIEMENT["PAIEMENT<br/>l'argent versé"]
+  ALERTE["ALERTE<br/>le rappel avant la date limite"]
+  UTILISATEUR["UTILISATEUR<br/>l'employé de l'agence :<br/>admin · transitaire · comptable"]
 
-  UTILISATEUR -->|"(0,N)"| R1{{"travaille pour"}}
+  CLIENT -->|"(0,N)"| R1{{"est client de"}}
   R1 -->|"(1,1)"| AGENCE
 
-  CLIENT -->|"(0,N)"| R2{{"est client de"}}
-  R2 -->|"(1,1)"| AGENCE
+  DOSSIER -->|"(0,N)"| R2{{"concerne"}}
+  R2 -->|"(1,1)"| CLIENT
 
-  DOSSIER -->|"(0,N)"| R3{{"concerne"}}
-  R3 -->|"(1,1)"| CLIENT
+  DOSSIER -->|"(0,N)"| R3{{"appartient à"}}
+  R3 -->|"(1,1)"| AGENCE
 
-  DOSSIER -->|"(0,N)"| R4{{"appartient à"}}
-  R4 -->|"(1,1)"| AGENCE
+  DOCUMENT -->|"(0,N)"| R4{{"appartient au"}}
+  R4 -->|"(1,1)"| DOSSIER
 
-  DOSSIER -->|"(0,N)"| R5{{"est rattaché à"}}
-  R5 -->|"(1,1)"| REGIME
+  CONTENEUR -->|"(0,N)"| R5{{"appartient au"}}
+  R5 -->|"(1,1)"| DOSSIER
 
-  DOSSIER -->|"(0,N)"| R6{{"est traité par"}}
-  R6 -->|"(1,1)"| UTILISATEUR
+  ALERTE -->|"(0,N)"| R6{{"concerne"}}
+  R6 -->|"(0,1)"| CONTENEUR
 
-  DOCUMENT -->|"(0,N)"| R7{{"appartient au"}}
-  R7 -->|"(1,1)"| DOSSIER
+  FACTURE -->|"(0,N)"| R7{{"concerne"}}
+  R7 -->|"(1,1)"| CLIENT
 
-  CONTENEUR -->|"(0,N)"| R8{{"appartient au"}}
-  R8 -->|"(1,1)"| DOSSIER
+  FACTURE -->|"(0,N)"| R8{{"concerne"}}
+  R8 -->|"(0,1)"| DOSSIER
 
-  COUT -->|"(0,N)"| R9{{"appartient au"}}
-  R9 -->|"(1,1)"| DOSSIER
+  PAIEMENT -->|"(0,N)"| R9{{"régle"}}
+  R9 -->|"(1,1)"| FACTURE
 
-  FACTURE -->|"(0,N)"| R10{{"concerne"}}
-  R10 -->|"(1,1)"| CLIENT
+  DOSSIER -->|"(0,N)"| R10{{"est traité par"}}
+  R10 -->|"(1,1)"| UTILISATEUR
 
-  FACTURE -->|"(0,N)"| R11{{"concerne"}}
-  R11 -->|"(0,1)"| DOSSIER
-
-  PAIEMENT -->|"(0,N)"| R12{{"règle"}}
-  R12 -->|"(1,1)"| FACTURE
-
-  ALERTE -->|"(0,N)"| R13{{"concerne"}}
-  R13 -->|"(0,1)"| CONTENEUR
-
-  CLIENT -->|"(0,N)"| R14{{"consulte sans compte"}}
-  R14 -->|"(1,1)"| DOSSIER
-
-  subgraph DROITS["Qui gère quoi (selon le rôle)"]
+  subgraph QUI["Qui fait quoi ?"]
     direction TB
-    G1["DOSSIER · CONTENEUR · DOCUMENTS"]
-    G2["FACTURE · PAIEMENT"]
-    G3["ÉQUIPE · PARAMÈTRES"]
+    Q1["L'admin gère l'équipe et les paramètres,<br/>et peut corriger un jalon passé"]
+    Q2["Le transitaire crée les dossiers,<br/>fait avancer les jalons, gère conteneurs et documents"]
+    Q3["Le comptable émet les factures<br/>et encaisse les paiements"]
+    Q4["Le transitaire seul fait tout cela<br/>tout seul, dans son propre cabinet"]
+    Q5["Le client suit ses dossiers<br/>sans compte, avec un simple code"]
   end
 
-  UTILISATEUR -.->|"gère : transitaire, admin, solo"| G1
-  UTILISATEUR -.->|"gère : comptable, admin, solo"| G2
-  UTILISATEUR -.->|"gère : admin, solo (équipe = admin seul)"| G3
-  UTILISATEUR -.->|"recule un jalon : admin seul"| DOSSIER
+  UTILISATEUR -.-> Q1
+  UTILISATEUR -.-> Q2
+  UTILISATEUR -.-> Q3
+  UTILISATEUR -.-> Q4
+  CLIENT -.-> Q5
