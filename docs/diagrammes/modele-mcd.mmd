@@ -1,77 +1,93 @@
 flowchart LR
-  %% MCD — version grand public, de gauche à droite :
-  %%   LES GENS → L'AGENCE → LE TRAVAIL → L'ARGENT
+  %% MCD — qui utilise quoi, de gauche à droite :
+  %%   LES UTILISATEURS → LES MODULES DE L'APPLICATION → CE QU'ILS CONTIENNENT
   %%
-  %% Chaque losange est une relation avec un verbe simple.
-  %% Cardinalités aux extrémités : (0,N) = aucun ou plusieurs,
-  %% (1,1) = exactement un, (0,1) = au plus un.
+  %% Pointillés = « utilise / gère ». Plein = relation entre données,
+  %% avec cardinalités aux extrémités : (0,N) aucun ou plusieurs,
+  %% (1,1) exactement un, (0,1) au plus un.
 
-  subgraph GENS["LES GENS"]
+  subgraph GENS["LES UTILISATEURS"]
     direction TB
-    UTILISATEUR["UTILISATEUR<br/>l'employé de l'agence"]
-    CLIENT["CLIENT<br/>celui qui fait venir<br/>sa marchandise"]
+    ADMIN["Administrateur d'agence"]
+    TRANSITAIRE["Transitaire"]
+    COMPTABLE["Comptable"]
+    SOLO["Transitaire solo<br/>(tout seul)"]
+    CLIENTU["Client<br/>(sans compte)"]
+    SUPERADMIN["Super admin<br/>Jalon"]
   end
 
-  subgraph ORG["L'AGENCE"]
+  subgraph MODULES["LES MODULES DE L'APPLICATION"]
     direction TB
-    AGENCE["AGENCE<br/>le cabinet de transit,<br/>ou le transitaire seul"]
+
+    subgraph M1["MODULE · DOSSIERS & SUIVI"]
+      direction TB
+      DOSSIER["Dossier<br/>9 jalons datés"]
+      DOCUMENT["Documents"]
+      CONTENEUR["Conteneurs<br/>franchise J-2/J-1/J0"]
+      COUT["Coûts"]
+    end
+
+    subgraph M2["MODULE · FACTURATION"]
+      direction TB
+      FACTURE["Factures"]
+      PAIEMENT["Paiements"]
+    end
+
+    subgraph M3["MODULE · CLIENTS & PORTAIL"]
+      direction TB
+      FICHECLIENT["Fiche client"]
+      PORTAIL["Portail client<br/>code de suivi public"]
+    end
+
+    subgraph M4["MODULE · ALERTES"]
+      direction TB
+      ALERTE["Alertes franchise,<br/>document, paiement"]
+    end
+
+    subgraph M5["MODULE · ÉQUIPE & PARAMÈTRES"]
+      direction TB
+      AGENCE["Agence<br/>(cabinet ou solo)"]
+      EQUIPE["Équipe & invitations"]
+      PARAMETRES["Paramètres"]
+    end
+
+    subgraph M6["MODULE · SUPERVISION"]
+      direction TB
+      DEMANDE["Demandes d'accès agence"]
+      JOURNAL["Journal d'audit"]
+    end
   end
 
-  subgraph TRAVAIL["LE TRAVAIL"]
-    direction TB
-    DOSSIER["DOSSIER<br/>le suivi d'une marchandise<br/>en 9 étapes datées"]
-    DOCUMENT["DOCUMENT<br/>les pièces fournies"]
-    CONTENEUR["CONTENEUR<br/>la marchandise, avec sa<br/>date limite de franchise"]
-    ALERTE["ALERTE<br/>le rappel avant la date limite"]
-  end
+  ADMIN -.->|"gère"| M1
+  TRANSITAIRE -.->|"gère"| M1
+  SOLO -.->|"gère"| M1
+  COMPTABLE -.->|"gère"| M2
+  ADMIN -.->|"gère"| M2
+  SOLO -.->|"gère"| M2
+  ADMIN -.->|"gère"| M3
+  TRANSITAIRE -.->|"gère"| M3
+  SOLO -.->|"gère"| M3
+  CLIENTU -.->|"consulte"| M3
+  ADMIN -.->|"gère"| M4
+  TRANSITAIRE -.->|"gère"| M4
+  SOLO -.->|"gère"| M4
+  COMPTABLE -.->|"gère"| M4
+  ADMIN -.->|"gère"| M5
+  SOLO -.->|"gère (équipe en lecture seule)"| M5
+  SUPERADMIN -.->|"traite"| M6
+  SUPERADMIN -.->|"supervise"| M5
 
-  subgraph ARGENT["L'ARGENT"]
-    direction TB
-    FACTURE["FACTURE<br/>la note à payer"]
-    PAIEMENT["PAIEMENT<br/>l'argent versé"]
-  end
-
-  UTILISATEUR -->|"(0,N)"| R1{{"travaille pour"}}
-  R1 -->|"(1,1)"| AGENCE
-
-  CLIENT -->|"(0,N)"| R2{{"est client de"}}
-  R2 -->|"(1,1)"| AGENCE
-
-  DOSSIER -->|"(0,N)"| R3{{"concerne"}}
-  R3 -->|"(1,1)"| CLIENT
-
-  DOSSIER -->|"(0,N)"| R4{{"appartient à"}}
-  R4 -->|"(1,1)"| AGENCE
-
-  DOCUMENT -->|"(0,N)"| R5{{"appartient au"}}
-  R5 -->|"(1,1)"| DOSSIER
-
-  CONTENEUR -->|"(0,N)"| R6{{"appartient au"}}
-  R6 -->|"(1,1)"| DOSSIER
-
-  ALERTE -->|"(0,N)"| R7{{"concerne"}}
-  R7 -->|"(0,1)"| CONTENEUR
-
-  DOSSIER -->|"(0,N)"| R8{{"donne lieu à"}}
-  R8 -->|"(0,1)"| FACTURE
-
-  FACTURE -->|"(0,N)"| R9{{"est réglée par"}}
-  R9 -->|"(1,1)"| PAIEMENT
-
-  DOSSIER -->|"(0,N)"| R10{{"est traité par"}}
-  R10 -->|"(1,1)"| UTILISATEUR
-
-  subgraph QUI["Qui fait quoi ?"]
-    direction TB
-    Q1["L'admin gère l'équipe et les paramètres,<br/>et peut corriger un jalon passé"]
-    Q2["Le transitaire crée les dossiers,<br/>fait avancer les jalons, gère conteneurs et documents"]
-    Q3["Le comptable émet les factures<br/>et encaisse les paiements"]
-    Q4["Le transitaire seul fait tout cela<br/>tout seul, dans son propre cabinet"]
-    Q5["Le client suit ses dossiers<br/>sans compte, avec un simple code"]
-  end
-
-  UTILISATEUR -.-> Q1
-  UTILISATEUR -.-> Q2
-  UTILISATEUR -.-> Q3
-  UTILISATEUR -.-> Q4
-  CLIENT -.-> Q5
+  DOSSIER -->|"(0,N)"| D1{{"contient"}}
+  D1 -->|"(1,1)"| DOCUMENT
+  DOSSIER -->|"(0,N)"| D2{{"contient"}}
+  D2 -->|"(1,1)"| CONTENEUR
+  DOSSIER -->|"(0,N)"| D3{{"cumule"}}
+  D3 -->|"(1,1)"| COUT
+  CONTENEUR -->|"(0,N)"| D4{{"déclenche"}}
+  D4 -->|"(0,1)"| ALERTE
+  DOSSIER -->|"(0,N)"| D5{{"donne lieu à"}}
+  D5 -->|"(0,1)"| FACTURE
+  FACTURE -->|"(0,N)"| D6{{"est réglée par"}}
+  D6 -->|"(1,1)"| PAIEMENT
+  FICHECLIENT -->|"(0,N)"| D7{{"possède"}}
+  D7 -->|"(1,1)"| DOSSIER
