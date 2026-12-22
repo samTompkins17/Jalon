@@ -1,6 +1,7 @@
 flowchart LR
-  %% MCD simplifié — présentation Merise.
-  %% Entités reliées par des losanges de relation (◆) portant le verbe.
+  %% MCD simplifié — présentation Merise, dans l'ordre du parcours métier :
+  %% Agence → Client → Dossier → Documents & Conteneurs → Facture → Paiement → Alerte.
+  %%
   %% Les cardinalités (min,max) sont aux extrémités, près de chaque entité :
   %% (x,y) près de A = nombre d'occurrences de A pour une occurrence de l'autre entité.
   %% 0 = aucun, 1 = un seul, N = plusieurs.
@@ -9,15 +10,17 @@ flowchart LR
   UTILISATEUR["UTILISATEUR<br/>(employé de l'agence)"]
   CLIENT["CLIENT"]
   DOSSIER["DOSSIER<br/>(dossier de transit)"]
+  DOCUMENT["DOCUMENT<br/>(pièce du dossier)"]
   CONTENEUR["CONTENEUR"]
   FACTURE["FACTURE"]
+  PAIEMENT["PAIEMENT"]
   ALERTE["ALERTE<br/>(franchise, document…)"]
 
   UTILISATEUR -->|"(0,N)"| R1{{"travaille pour"}}
   R1 -->|"(1,1)"| AGENCE
 
   CLIENT -->|"(0,N)"| R2{{"est client de"}}
-  R2 -->|"(1,1)"| AGENENCE
+  R2 -->|"(1,1)"| AGENCE
 
   DOSSIER -->|"(0,N)"| R3{{"concerne"}}
   R3 -->|"(1,1)"| CLIENT
@@ -28,14 +31,20 @@ flowchart LR
   DOSSIER -->|"(0,N)"| R5{{"est traité par"}}
   R5 -->|"(1,1)"| UTILISATEUR
 
-  CONTENEUR -->|"(0,N)"| R6{{"appartient à"}}
+  DOCUMENT -->|"(0,N)"| R6{{"appartient au"}}
   R6 -->|"(1,1)"| DOSSIER
 
-  FACTURE -->|"(0,N)"| R7{{"concerne"}}
-  R7 -->|"(1,1)"| CLIENT
+  CONTENEUR -->|"(0,N)"| R7{{"appartient au"}}
+  R7 -->|"(1,1)"| DOSSIER
 
   FACTURE -->|"(0,N)"| R8{{"concerne"}}
-  R8 -->|"(0,1)"| DOSSIER
+  R8 -->|"(1,1)"| CLIENT
 
-  ALERTE -->|"(0,N)"| R9{{"concerne"}}
-  R9 -->|"(0,1)"| CONTENEUR
+  FACTURE -->|"(0,N)"| R9{{"concerne"}}
+  R9 -->|"(0,1)"| DOSSIER
+
+  PAIEMENT -->|"(0,N)"| R10{{"régle"}}
+  R10 -->|"(1,1)"| FACTURE
+
+  ALERTE -->|"(0,N)"| R11{{"concerne"}}
+  R11 -->|"(0,1)"| CONTENEUR
