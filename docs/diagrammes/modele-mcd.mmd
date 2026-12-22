@@ -1,21 +1,23 @@
 flowchart LR
-  %% MCD — présentation Merise.
-  %% Rectangles = entités (attributs dedans, PK = clé primaire).
+  %% MCD — de gauche à droite :
+  %%   LES UTILISATEURS → L'AGENCE → LE DOSSIER → SON CONTENU → L'ARGENT
+  %%
+  %% Rectangles = entités (attributs, PK = clé primaire).
   %% Losanges = relations (verbe dedans).
-  %% Cardinalités aux extrémités : (x,y) près de A = occurrences de A par occurrence de l'autre.
-  %% 0 = aucun, 1 = un seul, N = plusieurs.
+  %% Cardinalités aux extrémités : (x,y) près de A = occurrences de A
+  %% pour une occurrence de l'autre entité. 0 = aucun, 1 = un, N = plusieurs.
 
-  AGENCE["AGENCE<br/>──────────────<br/>id_agence PK<br/>nom<br/>type (solo/agence)<br/>devise"]
   UTILISATEUR["UTILISATEUR<br/>──────────────<br/>id_utilisateur PK<br/>nom<br/>email<br/>role"]
   CLIENT["CLIENT<br/>──────────────<br/>id_client PK<br/>code<br/>nom<br/>email"]
-  REGIME["REGIME<br/>──────────────<br/>id_regime PK<br/>libelle"]
+  AGENCE["AGENCE<br/>──────────────<br/>id_agence PK<br/>nom<br/>type (solo/agence)<br/>devise"]
   DOSSIER["DOSSIER<br/>──────────────<br/>id_dossier PK<br/>reference<br/>code_suivi<br/>jalon_actuel"]
+  REGIME["REGIME<br/>──────────────<br/>id_regime PK<br/>libelle"]
   DOCUMENT["DOCUMENT<br/>──────────────<br/>id_document PK<br/>type<br/>nom_original<br/>valide"]
   CONTENEUR["CONTENEUR<br/>──────────────<br/>id_conteneur PK<br/>numero<br/>statut<br/>fin_franchise"]
   COUT["COUT<br/>──────────────<br/>id_cout PK<br/>libelle<br/>categorie<br/>montant"]
+  ALERTE["ALERTE<br/>──────────────<br/>id_alerte PK<br/>type<br/>gravite<br/>echeance"]
   FACTURE["FACTURE<br/>──────────────<br/>id_facture PK<br/>numero<br/>statut<br/>total"]
   PAIEMENT["PAIEMENT<br/>──────────────<br/>id_paiement PK<br/>montant<br/>mode<br/>date"]
-  ALERTE["ALERTE<br/>──────────────<br/>id_alerte PK<br/>type<br/>gravite<br/>echeance"]
 
   UTILISATEUR -->|"(0,N)"| R1{{"travaille pour"}}
   R1 -->|"(1,1)"| AGENCE
@@ -23,35 +25,32 @@ flowchart LR
   CLIENT -->|"(0,N)"| R2{{"est client de"}}
   R2 -->|"(1,1)"| AGENCE
 
-  DOSSIER -->|"(0,N)"| R3{{"concerne"}}
-  R3 -->|"(1,1)"| CLIENT
+  CLIENT -->|"(1,1)"| R3{{"possède"}}
+  R3 -->|"(0,N)"| DOSSIER
 
-  DOSSIER -->|"(0,N)"| R4{{"appartient à"}}
-  R4 -->|"(1,1)"| AGENCE
+  AGENCE -->|"(1,1)"| R4{{"possède"}}
+  R4 -->|"(0,N)"| DOSSIER
 
   DOSSIER -->|"(0,N)"| R5{{"est rattaché à"}}
   R5 -->|"(1,1)"| REGIME
 
-  DOSSIER -->|"(0,N)"| R6{{"est traité par"}}
-  R6 -->|"(1,1)"| UTILISATEUR
+  UTILISATEUR -->|"(1,1)"| R6{{"gère"}}
+  R6 -->|"(0,N)"| DOSSIER
 
-  DOCUMENT -->|"(0,N)"| R7{{"appartient au"}}
-  R7 -->|"(1,1)"| DOSSIER
+  DOSSIER -->|"(1,1)"| R7{{"contient"}}
+  R7 -->|"(0,N)"| DOCUMENT
 
-  CONTENEUR -->|"(0,N)"| R8{{"appartient au"}}
-  R8 -->|"(1,1)"| DOSSIER
+  DOSSIER -->|"(1,1)"| R8{{"contient"}}
+  R8 -->|"(0,N)"| CONTENEUR
 
-  COUT -->|"(0,N)"| R9{{"appartient au"}}
-  R9 -->|"(1,1)"| DOSSIER
+  DOSSIER -->|"(1,1)"| R9{{"contient"}}
+  R9 -->|"(0,N)"| COUT
 
-  ALERTE -->|"(0,N)"| R10{{"concerne"}}
-  R10 -->|"(0,1)"| CONTENEUR
+  CONTENEUR -->|"(0,1)"| R10{{"déclenche"}}
+  R10 -->|"(0,N)"| ALERTE
 
-  FACTURE -->|"(0,N)"| R11{{"concerne"}}
-  R11 -->|"(1,1)"| CLIENT
+  DOSSIER -->|"(0,1)"| R11{{"donne lieu à"}}
+  R11 -->|"(0,N)"| FACTURE
 
-  FACTURE -->|"(0,N)"| R12{{"concerne"}}
-  R12 -->|"(0,1)"| DOSSIER
-
-  PAIEMENT -->|"(0,N)"| R13{{"règle"}}
-  R13 -->|"(1,1)"| FACTURE
+  FACTURE -->|"(1,1)"| R12{{"est réglée par"}}
+  R12 -->|"(0,N)"| PAIEMENT
