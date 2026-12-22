@@ -1,97 +1,162 @@
 classDiagram
   direction LR
+
   class Agence {
-    nom
-    slug
-    type
-    active
-    devise
+    string nom
+    string slug
+    string type
+    bool active
+    string motif_suspension
+    string devise
+    string logo_path
   }
   class User {
-    nom
-    email
-    role
-    permissions
-    statut_activation
-    est_super_admin
+    string nom
+    string email
+    string role
+    json permissions
+    string statut_activation
+    bool est_super_admin
+    bool est_transitaire_solo
   }
   class Client {
-    code
-    nom
-    fonction
+    string code
+    string nom
+    string fonction
+    string email
+    string telephone
   }
   class Regime {
-    libelle
+    string libelle
+  }
+  class JalonConfig {
+    int ordre
+    string nom
+    string condition_passage
+    bool visible_client
   }
   class Dossier {
-    reference
-    code_suivi
-    etat
-    pays_origine
-    arrivee_prevue
+    string reference
+    string code_suivi
+    int jalon_actuel
+    bool brouillon
+    string ligne_maritime
+    string navire
+    date date_arrivee_prevue
   }
   class HistoriqueStatut {
-    jalon
-    date
-    commentaire
+    int jalon
+    datetime date
+    string commentaire
   }
   class Document {
-    nom
-    valide
-    visible_client
+    string nom
+    string chemin
+    bool valide
+    bool visible_client
   }
   class Conteneur {
-    numero
-    statut
-    fin_franchise
+    string numero
+    string statut
+    date fin_franchise
   }
   class EvenementConteneur {
-    statut
-    date
+    string statut
+    datetime date
   }
   class Cout {
-    libelle
-    montant
+    string libelle
+    decimal montant
   }
   class Facture {
-    numero
-    statut
-    total_ttc
-    echeance
+    string numero
+    string statut
+    decimal total_ttc
+    date echeance
   }
   class FactureLigne {
-    designation
-    montant
+    string designation
+    decimal montant
   }
   class Paiement {
-    montant
-    mode
-    date
+    decimal montant
+    string mode
+    datetime date
+    string reference
+  }
+  class RegimeFranchise {
+    string ligne_maritime
+    int jours
+  }
+  class DocumentRequisRegime {
+    string libelle
+    bool obligatoire
+    int ordre
   }
   class Alerte {
-    type
-    gravite
-    echeance
-    lue
+    string type
+    string gravite
+    string echeance
+    bool lue
   }
   class Notification {
-    lue
+    string message
+    bool lue
+  }
+  class ParametreAgence {
+    string cle
+    json valeur
+    string groupe
+  }
+  class Invitation {
+    string email
+    string role
+    string token
+    datetime expires_at
+    datetime accepted_at
+  }
+  class JournalActivite {
+    string action
+    string description
+    string sujet_type
+  }
+  class JournalPlateforme {
+    string action
+    string cible_type
+    string cible_libelle
+    text details
   }
   class DemandeAgence {
-    nom_agence
-    email
-    statut
-    motif_refus
+    string nom_agence
+    string email
+    string telephone
+    string statut
+    string motif_refus
   }
+  class DemandeDemo {
+    string nom
+    string email
+    datetime creneau_at
+    string format
+  }
+
   Agence "1" --> "*" User
   Agence "1" --> "*" Client
   Agence "1" --> "*" Dossier
   Agence "1" --> "*" Facture
+  Agence "1" *-- "*" ParametreAgence
+  Agence "1" *-- "*" Invitation : équipe ou portail
+  Agence "1" *-- "*" JournalActivite
   Agence "0..1" <-- "*" DemandeAgence
   Client "1" --> "*" Dossier
-  Client "1" --> "*" User : compte portail
+  Client "1" <-- "0..1" User : compte portail
   User "1" --> "*" Dossier : transitaire
+  User "1" --> "*" JournalActivite
+  User "1" --> "*" JournalPlateforme : super admin
   Regime "1" --> "*" Dossier
+  Regime "1" *-- "*" RegimeFranchise : franchise par ligne
+  Regime "1" *-- "*" DocumentRequisRegime : pièces exigées
+  JalonConfig "1" --> "9" Dossier : jalon atteint
   Dossier "1" *-- "*" HistoriqueStatut
   Dossier "1" *-- "*" Document
   Dossier "1" *-- "*" Conteneur
