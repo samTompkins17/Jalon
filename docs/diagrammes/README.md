@@ -11,6 +11,7 @@ Sources [Mermaid](https://mermaid.js.org). Pour les visualiser :
 | --- | --- | --- |
 | [architecture.mmd](architecture.mmd) | Flux | Architecture applicative : navigateur, routes, modèles, MySQL, stockage |
 | [deploiement.mmd](deploiement.mmd) | Flux | Deux modes : SaaS mutualisé (transitaires solo) et instance dédiée par agence |
+| [parcours-metier.mmd](parcours-metier.mmd) | Flux | Le parcours métier complet : accès (solo/agence), rôles, cycle du dossier, facturation, portail client, supervision — avec les règles |
 | [cas-utilisation.mmd](cas-utilisation.mmd) | Flux | Acteurs et cas d'utilisation avec relations `<<include>>` / `<<extend>>` |
 | [modele-classes.mmd](modele-classes.mmd) | Classes | Modèle orienté objet : attributs typés, méthodes métier, PK/FK/UK |
 | [modele-mcd.mmd](modele-mcd.mmd) | MCD | Modèle conceptuel simplifié (Merise) : notions métier, verbes et cardinalités `(0,1)`/`(1,N)` |

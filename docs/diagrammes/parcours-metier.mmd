@@ -1,0 +1,54 @@
+flowchart TD
+  %% Parcours métier de Jalon, phase par phase, avec les règles de chaque acteur.
+
+  subgraph A1["1 · ACCÈS À LA PLATEFORME"]
+    direction TB
+    solo["Transitaire solo : s'inscrit lui-même (nom, e-mail, agrément) → compte actif immédiatement"]
+    agence["Agence : envoie une demande d'accès → le super admin contacte → approuve → instance déployée → admin reçoit ses accès"]
+    regleA1["Règle : le solo est autonome (self-service) ; l'agence passe par une validation humaine"]
+    solo --> agence
+    agence --> regleA1
+  end
+
+  subgraph A2["2 · VIE QUOTIDIENNE DE L'AGENCE"]
+    direction TB
+    equipe["Administrateur : invite l'équipe avec permissions détaillées par rôle"]
+    trait["Transitaire : crée les dossiers, passe les jalons, gère conteneurs et documents"]
+    compta["Comptable : facture, encaisse les paiements, exporte les rapports"]
+    solo2["Transitaire solo : cumule les trois casquettes — facturation et paramètres autorisés"]
+    regleA2["Règle : les droits sont vérifiés côté serveur ; le transitaire rattaché à une agence ne facture pas"]
+    equipe --> trait --> compta --> solo2 --> regleA2
+  end
+
+  subgraph A3["3 · CYCLE DU DOSSIER (cœur métier)"]
+    direction TB
+    cre["Le transitaire crée le dossier : référence JL-, code de suivi, régime, B/L, navire, arrivée prévue"]
+    jalons["Le dossier avance par 9 jalons datés : documents → ECTN → manifeste → déclaration → inspection → droits → bon à enlever → livraison"]
+    pieces["Les pièces exigées dépendent du régime douanier ; chaque document peut être validé et rendu visible au client"]
+    cont["Chaque conteneur a une fin de franchise calculée : alertes automatiques J-2, J-1, J0"]
+    recul["Seul l'administrateur peut faire reculer un jalon, avec motif"]
+    cre --> jalons --> pieces --> cont --> recul
+  end
+
+  subgraph A4["4 · FACTURATION"]
+    direction TB
+    fact["Le comptable émet la facture : lignes dynamiques, TVA 18 % ou exonérée, remise, échéance"]
+    pay["Paiements totaux ou partiels → statut impayée / partielle / payée, solde calculé automatiquement"]
+    fact --> pay
+  end
+
+  subgraph A5["5 · SUIVI CLIENT"]
+    direction TB
+    port["Le client suit ses dossiers sans compte : portail personnel + page publique par code de suivi"]
+    regleA5["Règle : il ne voit que les documents marqués visibles et ses propres factures — jamais les données internes"]
+    port --> regleA5
+  end
+
+  subgraph A6["6 · SUPERVISION DE LA PLATEFORME"]
+    direction TB
+    sa["Le super admin : traite les demandes d'agence, suspend ou réactive une agence avec motif, consulte le journal d'audit"]
+  end
+
+  A1 --> A2 --> A3 --> A4 --> A5
+  A6 -. "supervise" .-> A1
+  A6 -. "supervise" .-> A2
