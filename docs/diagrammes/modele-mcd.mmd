@@ -6,8 +6,8 @@ flowchart LR
   %% (x,y) près de A = nombre d'occurrences de A pour une occurrence de l'autre entité.
   %% 0 = aucun, 1 = un seul, N = plusieurs.
 
-  AGENCE["AGENCE"]
-  UTILISATEUR["UTILISATEUR<br/>(employé de l'agence)"]
+  AGENCE["AGENCE<br/>(type : solo ou agence)"]
+  UTILISATEUR["UTILISATEUR<br/>(employé, ou transitaire solo<br/>qui cumule les rôles)"]
   CLIENT["CLIENT"]
   DOSSIER["DOSSIER<br/>(dossier de transit)"]
   DOCUMENT["DOCUMENT<br/>(pièce du dossier)"]
@@ -16,7 +16,7 @@ flowchart LR
   PAIEMENT["PAIEMENT"]
   ALERTE["ALERTE<br/>(franchise, document…)"]
 
-  UTILISATEUR -->|"(0,N)"| R1{{"travaille pour"}}
+  UTILISATEUR -->|"travaille pour (0,N)-(1,1)<br/>un solo est seul dans son agence"| R1{{"travaille pour"}}
   R1 -->|"(1,1)"| AGENCE
 
   CLIENT -->|"(0,N)"| R2{{"est client de"}}

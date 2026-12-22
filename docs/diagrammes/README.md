@@ -21,6 +21,7 @@ Sources [Mermaid](https://mermaid.js.org). Pour les visualiser :
 
 | Fichier | Scénario |
 | --- | --- |
+| [sequences/inscription-solo.mmd](sequences/inscription-solo.mmd) | Inscription transitaire solo : compte créé directement, confirmation e-mail |
 | [sequences/demande-agence.mmd](sequences/demande-agence.mmd) | Demande d'accès agence : inscription → validation super admin → activation |
 | [sequences/alertes.mmd](sequences/alertes.mmd) | Génération planifiée des alertes de franchise (J-2 / J-1 / J0) à 07:00 |
 

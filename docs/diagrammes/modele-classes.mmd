@@ -4,6 +4,9 @@ classDiagram
   %% ============================================================
   %% 1. ACCÈS ET ORGANISATION
   %%    Demande d'accès → Agence → Utilisateurs & Clients → Invitations
+  %%    Agence.type = 'solo' | 'agence' ; User.est_transitaire_solo
+  %%    distingue le solo (cumule dossiers + facturation + paramètres,
+  %%    équipe en lecture seule) de l'employé rattaché à une agence.
   %% ============================================================
 
   class DemandeAgence {

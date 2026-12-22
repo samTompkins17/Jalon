@@ -1,6 +1,7 @@
 flowchart LR
   v([Visiteur])
   c([Client])
+  so([Transitaire solo])
   t([Transitaire])
   k([Comptable])
   a([Administrateur d’agence])
@@ -17,7 +18,7 @@ flowchart LR
     u7["Facturer et encaisser"]
     u8["Consulter les rapports"]
     u9["Exporter les données en CSV"]
-    u10["Gérer l’équipe, les rôles et les paramètres"]
+    u10["Gérer l’équipe et les rôles"]
     u11["Inviter un employé"]
     u12["Faire reculer un jalon"]
     u13["Se connecter"]
@@ -26,6 +27,8 @@ flowchart LR
     u16["Demander une démonstration"]
     u17["Traiter les demandes d’agence"]
     u18["Suspendre ou réactiver une agence"]
+    u19["Paramétrer l’agence"]
+    u20["Consulter l’équipe en lecture seule"]
   end
 
   v --> u1
@@ -35,6 +38,15 @@ flowchart LR
   c --> u1
   c --> u3
   c --> u13
+  so --> u2
+  so --> u4
+  so --> u5
+  so --> u6
+  so --> u7
+  so --> u13
+  so --> u14
+  so --> u19
+  so --> u20
   t --> u4
   t --> u5
   t --> u6
@@ -51,8 +63,10 @@ flowchart LR
   a --> u8
   a --> u9
   a --> u10
+  a --> u12
   a --> u13
   a --> u14
+  a --> u19
   s --> u17
   s --> u18
 

@@ -1,0 +1,15 @@
+sequenceDiagram
+  autonumber
+  actor S as Transitaire solo
+  participant F as Formulaire /inscription
+  participant I as InscriptionController
+  participant DB as MySQL
+  participant M as E-mail SMTP
+  S->>F: Choisit « transitaire solo » : nom, e-mail, téléphone, mot de passe, n° d'agrément
+  F->>I: Soumet le formulaire
+  I->>DB: Crée l'agence (type solo, « Cabinet {nom} ») puis l'utilisateur (rôle transitaire, est_transitaire_solo, actif)
+  I->>M: Envoie le lien de confirmation d'adresse (URL signée)
+  I-->>S: Connecte directement → tableau de bord
+  S->>M: Clique sur le lien de confirmation
+  M->>I: GET /confirmer-email/{utilisateur} (signature vérifiée)
+  I->>DB: Marque l'adresse e-mail comme confirmée
