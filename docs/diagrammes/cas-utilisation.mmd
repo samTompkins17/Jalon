@@ -5,34 +5,60 @@ flowchart LR
   k([Comptable])
   a([Administrateur d’agence])
   s([Super admin plateforme])
+
   subgraph P["Jalon"]
+    direction TB
     u1["Suivre un dossier par code"]
-    u2["S’inscrire en solo ou demander une agence"]
+    u2["S’inscrire ou demander un accès agence"]
     u3["Consulter ses dossiers et factures"]
     u4["Créer et faire avancer un dossier"]
     u5["Gérer conteneurs et documents"]
     u6["Consulter les alertes de franchise"]
     u7["Facturer et encaisser"]
-    u8["Exporter et consulter les rapports"]
-    u9["Gérer équipe, rôles et paramètres"]
-    u10["Faire reculer un jalon"]
-    u11["Traiter les demandes d’agence"]
-    u12["Suspendre ou réactiver une agence"]
+    u8["Consulter les rapports"]
+    u9["Exporter les données en CSV"]
+    u10["Gérer équipe, rôles et paramètres"]
+    u11["Inviter un employé"]
+    u12["Faire reculer un jalon"]
+    u13["Se connecter"]
+    u14["Réinitialiser son mot de passe"]
+    u15["Confirmer son adresse e-mail"]
+    u16["Demander une démonstration"]
+    u17["Traiter les demandes d’agence"]
+    u18["Suspendre ou réactiver une agence"]
   end
+
   v --> u1
   v --> u2
+  v --> u16
+  v --> u13
   c --> u1
   c --> u3
+  c --> u13
   t --> u4
   t --> u5
   t --> u6
+  t --> u13
   k --> u6
   k --> u7
   k --> u8
+  k --> u9
+  k --> u13
   a --> u4
+  a --> u5
+  a --> u6
   a --> u7
   a --> u8
   a --> u9
   a --> u10
-  s --> u11
-  s --> u12
+  a --> u13
+  a --> u14
+  s --> u17
+  s --> u18
+
+  u4 -->|<<include>>| u5
+  u10 -->|<<include>>| u11
+  u2 -->|<<include>>| u15
+  u9 -->|<<extend>>| u8
+  u12 -->|<<extend>>| u4
+  u14 -->|<<extend>>| u13

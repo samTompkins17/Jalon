@@ -11,7 +11,7 @@ Sources [Mermaid](https://mermaid.js.org). Pour les visualiser :
 | --- | --- | --- |
 | [architecture.mmd](architecture.mmd) | Flux | Architecture applicative : navigateur, routes, modèles, MySQL, stockage |
 | [deploiement.mmd](deploiement.mmd) | Flux | Deux modes : SaaS mutualisé (transitaires solo) et instance dédiée par agence |
-| [cas-utilisation.mmd](cas-utilisation.mmd) | Flux | Acteurs et cas d'utilisation (visiteur, client, transitaire, admin, super admin) |
+| [cas-utilisation.mmd](cas-utilisation.mmd) | Flux | Acteurs et cas d'utilisation avec relations `<<include>>` / `<<extend>>` |
 | [modele-classes.mmd](modele-classes.mmd) | Classes | Modèle de données Eloquent (agences, dossiers, conteneurs, factures…) |
 
 ## Séquences
