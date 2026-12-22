@@ -2,8 +2,9 @@ classDiagram
   direction LR
 
   class Agence {
+    int id PK
     string nom
-    string slug
+    string slug UK
     string type
     bool active
     string motif_suspension
@@ -12,8 +13,11 @@ classDiagram
     +parametre(string cle) mixed
   }
   class User {
+    int id PK
+    int agence_id FK
+    int client_id FK
     string nom
-    string email
+    string email UK
     string role
     json permissions
     string statut_activation
@@ -26,7 +30,10 @@ classDiagram
     +peutReculerJalon() bool
   }
   class Client {
-    string code
+    int id PK
+    int agence_id FK
+    int transitaire_id FK
+    string code UK
     string nom
     string fonction
     string email
@@ -35,18 +42,25 @@ classDiagram
     decimal total_facture
   }
   class Regime {
+    int id PK
     string libelle
-    +franchisePour(string ligne) int // franchise par ligne maritime, repli "*"
+    +franchisePour(string ligne) int
   }
   class JalonConfig {
-    int ordre
+    int id PK
+    int ordre UK
     string nom
     string condition_passage
     bool visible_client
   }
   class Dossier {
-    string reference
-    string code_suivi
+    int id PK
+    int agence_id FK
+    int client_id FK
+    int transitaire_id FK
+    int regime_id FK
+    string reference UK
+    string code_suivi UK
     int jalon_actuel
     bool brouillon
     string ligne_maritime
@@ -57,11 +71,18 @@ classDiagram
     int progression
   }
   class HistoriqueStatut {
+    int id PK
+    int dossier_id FK
+    int user_id FK
     int jalon
     datetime date
     string commentaire
   }
   class Document {
+    int id PK
+    int dossier_id FK
+    int valide_par FK
+    int ajoute_par FK
     string nom
     string chemin
     bool valide
@@ -69,7 +90,9 @@ classDiagram
     +existeSurDisque() bool
   }
   class Conteneur {
-    string numero
+    int id PK
+    int dossier_id FK
+    string numero UK
     string statut
     date fin_franchise
     int jours_restants
@@ -78,15 +101,26 @@ classDiagram
     +estEnSurestarie() bool
   }
   class EvenementConteneur {
+    int id PK
+    int conteneur_id FK
+    int user_id FK
     string statut
     datetime date
   }
   class Cout {
+    int id PK
+    int dossier_id FK
+    int saisi_par FK
     string libelle
     decimal montant
   }
   class Facture {
-    string numero
+    int id PK
+    int agence_id FK
+    int client_id FK
+    int dossier_id FK
+    int emise_par FK
+    string numero UK
     string statut
     decimal total_ttc
     date echeance
@@ -95,25 +129,38 @@ classDiagram
     +estEnRetard() bool
   }
   class FactureLigne {
+    int id PK
+    int facture_id FK
     string designation
     decimal montant
   }
   class Paiement {
+    int id PK
+    int facture_id FK
+    int enregistre_par FK
     decimal montant
     string mode
     datetime date
     string reference
   }
   class RegimeFranchise {
+    int id PK
+    int regime_id FK
     string ligne_maritime
     int jours
   }
   class DocumentRequisRegime {
+    int id PK
+    int regime_id FK
     string libelle
     bool obligatoire
     int ordre
   }
   class Alerte {
+    int id PK
+    int agence_id FK
+    int dossier_id FK
+    int conteneur_id FK
     string type
     string gravite
     string echeance
@@ -124,19 +171,29 @@ classDiagram
     +scopeCritiques() void
   }
   class Notification {
+    int id PK
+    int user_id FK
+    int alerte_id FK
     string message
     bool lue
     +scopeNonLues() void
   }
   class ParametreAgence {
+    int id PK
+    int agence_id FK
     string cle
     json valeur
     string groupe
   }
   class Invitation {
+    int id PK
+    int agence_id FK
+    int user_id FK
+    int client_id FK
+    int invited_by FK
     string email
     string role
-    string token
+    string token UK
     datetime expires_at
     datetime accepted_at
     string lien
@@ -144,17 +201,26 @@ classDiagram
     +estExpiree() bool
   }
   class JournalActivite {
+    int id PK
+    int agence_id FK
+    int user_id FK
+    int dossier_id FK
     string action
     string description
     string sujet_type
   }
   class JournalPlateforme {
+    int id PK
+    int user_id FK
     string action
     string cible_type
     string cible_libelle
     text details
   }
   class DemandeAgence {
+    int id PK
+    int agence_id FK
+    int traitee_par FK
     string nom_agence
     string email
     string telephone
@@ -162,6 +228,7 @@ classDiagram
     string motif_refus
   }
   class DemandeDemo {
+    int id PK
     string nom
     string email
     datetime creneau_at
