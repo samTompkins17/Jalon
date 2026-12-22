@@ -1,6 +1,21 @@
 classDiagram
   direction LR
 
+  %% ============================================================
+  %% 1. ACCÈS ET ORGANISATION
+  %%    Demande d'accès → Agence → Utilisateurs & Clients → Invitations
+  %% ============================================================
+
+  class DemandeAgence {
+    int id PK
+    int agence_id FK
+    int traitee_par FK
+    string nom_agence
+    string email
+    string telephone
+    string statut
+    string motif_refus
+  }
   class Agence {
     int id PK
     string nom
@@ -41,6 +56,35 @@ classDiagram
     decimal solde_du
     decimal total_facture
   }
+  class Invitation {
+    int id PK
+    int agence_id FK
+    int user_id FK
+    int client_id FK
+    int invited_by FK
+    string email
+    string role
+    string token UK
+    datetime expires_at
+    datetime accepted_at
+    string lien
+    string statut
+    +estExpiree() bool
+  }
+  class JournalPlateforme {
+    int id PK
+    int user_id FK
+    string action
+    string cible_type
+    string cible_libelle
+    text details
+  }
+
+  %% ============================================================
+  %% 2. DOSSIER DE TRANSIT — LE CŒUR DU MÉTIER
+  %%    Régime → Dossier → 9 jalons → Documents, Conteneurs, Coûts
+  %% ============================================================
+
   class Regime {
     int id PK
     string libelle
@@ -61,11 +105,17 @@ classDiagram
     int regime_id FK
     string reference UK
     string code_suivi UK
-    int jalon_actuel
-    bool brouillon
     string ligne_maritime
     string navire
+    string numero_bl
+    string nature_marchandise
+    string pays_origine
     date date_arrivee_prevue
+    int jalon_actuel
+    bool brouillon
+    decimal marge_previsionnelle
+    date date_ouverture
+    date date_cloture
     int jalon
     string jalon_suivant
     int progression
@@ -83,7 +133,8 @@ classDiagram
     int dossier_id FK
     int valide_par FK
     int ajoute_par FK
-    string nom
+    string type
+    string nom_original
     string chemin
     bool valide
     bool visible_client
@@ -112,50 +163,15 @@ classDiagram
     int dossier_id FK
     int saisi_par FK
     string libelle
+    string categorie
     decimal montant
+    date date
   }
-  class Facture {
-    int id PK
-    int agence_id FK
-    int client_id FK
-    int dossier_id FK
-    int emise_par FK
-    string numero UK
-    string statut
-    decimal total_ttc
-    date echeance
-    decimal montant_paye
-    decimal solde
-    +estEnRetard() bool
-  }
-  class FactureLigne {
-    int id PK
-    int facture_id FK
-    string designation
-    decimal montant
-  }
-  class Paiement {
-    int id PK
-    int facture_id FK
-    int enregistre_par FK
-    decimal montant
-    string mode
-    datetime date
-    string reference
-  }
-  class RegimeFranchise {
-    int id PK
-    int regime_id FK
-    string ligne_maritime
-    int jours
-  }
-  class DocumentRequisRegime {
-    int id PK
-    int regime_id FK
-    string libelle
-    bool obligatoire
-    int ordre
-  }
+
+  %% ============================================================
+  %% 3. ALERTES ET NOTIFICATIONS
+  %% ============================================================
+
   class Alerte {
     int id PK
     int agence_id FK
@@ -175,30 +191,74 @@ classDiagram
     int user_id FK
     int alerte_id FK
     string message
-    bool lue
+    string canal
+    string lien
+    timestamp lu_at
     +scopeNonLues() void
   }
+  class RegimeFranchise {
+    int id PK
+    int regime_id FK
+    string ligne_maritime
+    int jours
+  }
+  class DocumentRequisRegime {
+    int id PK
+    int regime_id FK
+    string libelle
+    bool obligatoire
+    int ordre
+  }
+
+  %% ============================================================
+  %% 4. FACTURATION
+  %% ============================================================
+
+  class Facture {
+    int id PK
+    int agence_id FK
+    int client_id FK
+    int dossier_id FK
+    int emise_par FK
+    string numero UK
+    date date_facture
+    date date_echeance
+    decimal sous_total
+    decimal remise
+    decimal tva_taux
+    decimal tva_montant
+    decimal total
+    string statut
+    decimal montant_paye
+    decimal solde
+    +estEnRetard() bool
+  }
+  class FactureLigne {
+    int id PK
+    int facture_id FK
+    string designation
+    decimal montant
+  }
+  class Paiement {
+    int id PK
+    int facture_id FK
+    int enregistre_par FK
+    decimal montant
+    string mode
+    datetime date
+    string reference
+  }
+
+  %% ============================================================
+  %% 5. SUIVI ET PARAMÉTRAGE
+  %% ============================================================
+
   class ParametreAgence {
     int id PK
     int agence_id FK
     string cle
     json valeur
     string groupe
-  }
-  class Invitation {
-    int id PK
-    int agence_id FK
-    int user_id FK
-    int client_id FK
-    int invited_by FK
-    string email
-    string role
-    string token UK
-    datetime expires_at
-    datetime accepted_at
-    string lien
-    string statut
-    +estExpiree() bool
   }
   class JournalActivite {
     int id PK
@@ -208,24 +268,7 @@ classDiagram
     string action
     string description
     string sujet_type
-  }
-  class JournalPlateforme {
-    int id PK
-    int user_id FK
-    string action
-    string cible_type
-    string cible_libelle
-    text details
-  }
-  class DemandeAgence {
-    int id PK
-    int agence_id FK
-    int traitee_par FK
-    string nom_agence
-    string email
-    string telephone
-    string statut
-    string motif_refus
+    int sujet_id
   }
   class DemandeDemo {
     int id PK
@@ -236,31 +279,32 @@ classDiagram
     +libelleFormat() string
   }
 
-  Agence "1" --> "*" User
-  Agence "1" --> "*" Client
-  Agence "1" --> "*" Dossier
-  Agence "1" --> "*" Facture
+  %% ============================================================
+  %% RELATIONS — ordre du parcours métier
+  %% ============================================================
+
+  DemandeAgence "0..1" <-- "*" Agence : donne naissance à
+  Agence "1" --> "*" User : emploie
+  Agence "1" --> "*" Client : a pour clients
   Agence "1" *-- "*" ParametreAgence
   Agence "1" *-- "*" Invitation : équipe ou portail
   Agence "1" *-- "*" JournalActivite
-  Agence "0..1" <-- "*" DemandeAgence
-  Client "1" --> "*" Dossier
+  Client "1" --> "*" Dossier : passe des dossiers
   Client "1" <-- "0..1" User : compte portail
-  User "1" --> "*" Dossier : transitaire
-  User "1" --> "*" JournalActivite
+  User "1" --> "*" Dossier : traite
   User "1" --> "*" JournalPlateforme : super admin
-  Regime "1" --> "*" Dossier
+  Regime "1" --> "*" Dossier : régit
   Regime "1" *-- "*" RegimeFranchise : franchise par ligne
   Regime "1" *-- "*" DocumentRequisRegime : pièces exigées
   JalonConfig "1" --> "9" Dossier : jalon atteint
-  Dossier "1" *-- "*" HistoriqueStatut
-  Dossier "1" *-- "*" Document
-  Dossier "1" *-- "*" Conteneur
-  Dossier "1" *-- "*" Cout
-  Dossier "0..1" --> "*" Facture
-  Facture "1" *-- "*" FactureLigne
-  Facture "1" *-- "*" Paiement
-  Conteneur "1" *-- "*" EvenementConteneur
-  Conteneur "1" --> "*" Alerte
-  Alerte "1" --> "*" Notification
-  User "1" --> "*" Notification
+  Dossier "1" *-- "*" HistoriqueStatut : 9 jalons tracés
+  Dossier "1" *-- "*" Document : pièces jointes
+  Dossier "1" *-- "*" Conteneur : conteneurs suivis
+  Dossier "1" *-- "*" Cout : frais engagés
+  Conteneur "1" *-- "*" EvenementConteneur : passage au port
+  Conteneur "1" --> "*" Alerte : franchise surveillée
+  Alerte "1" --> "*" Notification : diffusée à
+  User "1" --> "*" Notification : reçoit
+  Dossier "0..1" --> "*" Facture : facturé
+  Facture "1" *-- "*" FactureLigne : lignes de facturation
+  Facture "1" *-- "*" Paiement : règlements

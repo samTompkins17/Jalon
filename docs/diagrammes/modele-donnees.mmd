@@ -1,26 +1,28 @@
 erDiagram
-  agences ||--o{ users : "possède"
-  agences ||--o{ clients : "possède"
-  agences ||--o{ dossiers : "possède"
-  agences ||--o{ factures : "possède"
-  agences ||--o{ parametres_agence : "possède"
-  agences ||--o{ invitations : "possède"
-  agences ||--o{ journal_activite : "possède"
+  %% ============================================================
+  %% 1. ACCÈS ET ORGANISATION
+  %% ============================================================
   agences |o--o{ demandes_agence : "donne naissance à"
+  agences ||--o{ clients : "possède"
 
   users }o--|| agences : "appartient à"
   users }o--o| clients : "est le compte portail de"
   users ||--o{ clients : "suit en tant que transitaire"
-  users ||--o{ dossiers : "traite en tant que transitaire"
-  users ||--o{ journal_activite : "rédige"
-  users ||--o{ journal_plateforme : "rédige"
+  users |o--o{ journal_plateforme : "rédige"
   users ||--o{ notifications : "reçoit"
-  users ||--o{ invitations : "est la cible de"
 
-  clients ||--o{ dossiers : "possède"
-  clients ||--o{ factures : "possède"
-  clients ||--o{ invitations : "est la cible de"
+  invitations }o--o| users : "a été émise par"
+  invitations }o--o| agences : "appartient à"
+  invitations }o--o| users : "est destinée à"
+  invitations }o--o| clients : "est destinée à"
+  demandes_agence }o--o| users : "a été traitée par"
 
+  %% ============================================================
+  %% 2. DOSSIER DE TRANSIT
+  %% ============================================================
+  dossiers }o--|| agences : "appartient à"
+  dossiers }o--|| clients : "concerne"
+  dossiers }o--|| users : "est traité par"
   regimes ||--o{ dossiers : "régit"
   regimes ||--o{ regimes_franchise : "définit les franchises de"
   regimes ||--o{ documents_requis_par_regime : "exige les pièces de"
@@ -29,7 +31,6 @@ erDiagram
   dossiers ||--o{ documents : "possède"
   dossiers ||--o{ conteneurs : "possède"
   dossiers ||--o{ couts : "cumule"
-  dossiers |o--o{ factures : "est facturé par"
 
   historique_statuts }o--o| users : "a été écrit par"
   documents }o--o| users : "a été validé par"
@@ -37,15 +38,34 @@ erDiagram
   couts }o--o| users : "a été saisi par"
   conteneurs ||--o{ evenements_conteneur : "traces"
   evenements_conteneur }o--o| users : "a été écrit par"
-  factures ||--o{ facture_lignes : "comporte"
-  factures ||--o{ paiements : "est réglée par"
-  factures }o--o| users : "a été émise par"
-  paiements }o--o| users : "a été enregistré par"
+
+  %% ============================================================
+  %% 3. ALERTES ET NOTIFICATIONS
+  %% ============================================================
   alertes }o--o| dossiers : "concerne"
   alertes }o--o| conteneurs : "concerne"
+  alertes }o--|| agences : "appartient à"
   notifications }o--o| alertes : "provient de"
-  invitations }o--o| users : "a été émise par"
-  demandes_agence }o--o| users : "a été traitée par"
+
+  %% ============================================================
+  %% 4. FACTURATION
+  %% ============================================================
+  factures ||--o{ facture_lignes : "comporte"
+  factures ||--o{ paiements : "est réglée par"
+  factures }o--|| agences : "appartient à"
+  factures }o--|| clients : "concerne"
+  factures }o--o| dossiers : "concerne"
+  factures }o--o| users : "a été émise par"
+  paiements }o--o| users : "a été enregistré par"
+
+  %% ============================================================
+  %% 5. SUIVI ET PARAMÉTRAGE
+  %% ============================================================
+  parametres_agence }o--|| agences : "paramètre"
+  journal_activite }o--|| agences : "appartient à"
+  journal_activite }o--o| users : "a été écrit par"
+  journal_activite }o--o| dossiers : "concerne"
+  journal_plateforme }o--o| users : "a été écrit par"
 
   agences {
     int id PK
@@ -212,6 +232,7 @@ erDiagram
     int id PK
     int user_id FK
     int alerte_id FK
+    string titre
     string message
     string canal
     string lien
