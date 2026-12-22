@@ -1,10 +1,9 @@
 flowchart LR
-  %% MCD simplifié — notions métier uniquement.
-  %% Lecture des libellés : « verbe (card_gauche ; card_droite) »
+  %% MCD simplifié — présentation Merise.
+  %% Entités reliées par des losanges de relation (◆) portant le verbe.
+  %% Les cardinalités (min,max) sont aux extrémités, près de chaque entité :
+  %% (x,y) près de A = nombre d'occurrences de A pour une occurrence de l'autre entité.
   %% 0 = aucun, 1 = un seul, N = plusieurs.
-  %% Exemple : « DOSSIER → CLIENT : concerne (0,N)-(1,1) »
-  %% signifie qu'un client possède 0 à N dossiers
-  %% et qu'un dossier appartient à exactement 1 client.
 
   AGENCE["AGENCE"]
   UTILISATEUR["UTILISATEUR<br/>(employé de l'agence)"]
@@ -14,12 +13,29 @@ flowchart LR
   FACTURE["FACTURE"]
   ALERTE["ALERTE<br/>(franchise, document…)"]
 
-  UTILISATEUR -->|"travaille pour (0,N)-(1,1)"| AGENCE
-  CLIENT -->|"est client de (0,N)-(1,1)"| AGENCE
-  DOSSIER -->|"concerne (0,N)-(1,1)"| CLIENT
-  DOSSIER -->|"appartient à (0,N)-(1,1)"| AGENCE
-  DOSSIER -->|"est traité par (0,N)-(1,1)"| UTILISATEUR
-  CONTENEUR -->|"appartient à (0,N)-(1,1)"| DOSSIER
-  FACTURE -->|"concerne (0,N)-(1,1)"| CLIENT
-  FACTURE -->|"concerne (0,N)-(0,1)"| DOSSIER
-  ALERTE -->|"concerne (0,N)-(0,1)"| CONTENEUR
+  UTILISATEUR -->|"(0,N)"| R1{{"travaille pour"}}
+  R1 -->|"(1,1)"| AGENCE
+
+  CLIENT -->|"(0,N)"| R2{{"est client de"}}
+  R2 -->|"(1,1)"| AGENENCE
+
+  DOSSIER -->|"(0,N)"| R3{{"concerne"}}
+  R3 -->|"(1,1)"| CLIENT
+
+  DOSSIER -->|"(0,N)"| R4{{"appartient à"}}
+  R4 -->|"(1,1)"| AGENCE
+
+  DOSSIER -->|"(0,N)"| R5{{"est traité par"}}
+  R5 -->|"(1,1)"| UTILISATEUR
+
+  CONTENEUR -->|"(0,N)"| R6{{"appartient à"}}
+  R6 -->|"(1,1)"| DOSSIER
+
+  FACTURE -->|"(0,N)"| R7{{"concerne"}}
+  R7 -->|"(1,1)"| CLIENT
+
+  FACTURE -->|"(0,N)"| R8{{"concerne"}}
+  R8 -->|"(0,1)"| DOSSIER
+
+  ALERTE -->|"(0,N)"| R9{{"concerne"}}
+  R9 -->|"(0,1)"| CONTENEUR
