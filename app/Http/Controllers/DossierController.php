@@ -466,7 +466,7 @@ class DossierController extends Controller
 
         $donnees = $request->validate([
             'libelle' => ['required', 'string', 'max:120'],
-            'categorie' => ['required', Rule::in(['transit', 'douane', 'manutention', 'transport', 'autre'])],
+            'categorie' => ['required', Rule::in(['transit', 'douane', 'manutention', 'transport', 'divers'])],
             'montant' => ['required', 'numeric', 'min:0', 'max:999999999'],
             'date' => ['required', 'date'],
             'fournisseur' => ['nullable', 'string', 'max:120'],

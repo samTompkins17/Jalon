@@ -76,7 +76,7 @@
                 <div class="groupe-champs">
                     <x-champ nom="libelle" label="Libellé" placeholder="Ex. Débours portuaires" requis />
                     <x-champ-select nom="categorie" label="Catégorie" requis>
-                        @foreach (['transit' => 'Transit', 'douane' => 'Douane', 'manutention' => 'Manutention', 'transport' => 'Transport', 'autre' => 'Divers'] as $valeur => $libelle)
+                        @foreach (['transit' => 'Transit', 'douane' => 'Douane', 'manutention' => 'Manutention', 'transport' => 'Transport', 'divers' => 'Divers'] as $valeur => $libelle)
                             <option value="{{ $valeur }}" @selected(old('categorie') === $valeur)>{{ $libelle }}</option>
                         @endforeach
                     </x-champ-select>

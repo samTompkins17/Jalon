@@ -1,0 +1,115 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\RoleUtilisateur;
+use App\Enums\StatutActivation;
+use App\Models\Agence;
+use App\Models\Client;
+use App\Models\Document;
+use App\Models\Dossier;
+use App\Models\Regime;
+use App\Models\User;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+class CorrectionsAccesEtCoutsTest extends TestCase
+{
+    use DatabaseTransactions;
+
+    public function test_un_client_ne_peut_pas_ouvrir_l_espace_interne(): void
+    {
+        [, $dossier, $compteClient] = $this->preparer();
+
+        $document = Document::create([
+            'dossier_id' => $dossier->id,
+            'type' => 'Note interne',
+            'nom_original' => 'note.pdf',
+            'chemin' => 'documents/note.pdf',
+            'visible_client' => false,
+        ]);
+
+        $urls = [
+            route('tableau-de-bord'),
+            route('dossiers.index'),
+            route('dossiers.show', $dossier),
+            route('dossiers.documents.telecharger', [$dossier, $document]),
+        ];
+
+        foreach ($urls as $url) {
+            $this->actingAs($compteClient)->get($url)
+                ->assertRedirect(route('portail.tableau-de-bord'));
+        }
+    }
+
+    public function test_un_client_garde_le_portail_et_le_profil(): void
+    {
+        [, , $compteClient] = $this->preparer();
+
+        $this->actingAs($compteClient)->get(route('portail.tableau-de-bord'))->assertOk();
+        $this->actingAs($compteClient)->get(route('profil.edit'))->assertOk();
+    }
+
+    public function test_un_cout_divers_est_enregistre(): void
+    {
+        [$transitaire, $dossier] = $this->preparer();
+
+        $this->actingAs($transitaire)
+            ->post(route('dossiers.couts.store', $dossier), [
+                'libelle' => 'Frais divers',
+                'categorie' => 'divers',
+                'montant' => 5000,
+                'date' => today()->toDateString(),
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('couts', ['dossier_id' => $dossier->id, 'categorie' => 'divers']);
+    }
+
+    /** @return array{0: User, 1: Dossier, 2: User} */
+    private function preparer(): array
+    {
+        $suffixe = Str::lower(Str::random(8));
+
+        $agence = Agence::create(['nom' => 'Agence test', 'slug' => 'agence-'.$suffixe, 'type' => 'agence']);
+        $transitaire = $this->utilisateur($agence, RoleUtilisateur::Transitaire, 't-'.$suffixe);
+
+        $client = Client::create([
+            'agence_id' => $agence->id,
+            'transitaire_id' => $transitaire->id,
+            'code' => 'CLI-'.$suffixe,
+            'nom' => 'Client test',
+        ]);
+
+        $regime = Regime::create(['code' => Str::upper(Str::random(6)), 'nom' => 'Régime test']);
+
+        $dossier = Dossier::create([
+            'agence_id' => $agence->id,
+            'client_id' => $client->id,
+            'transitaire_id' => $transitaire->id,
+            'regime_id' => $regime->id,
+            'reference' => 'JL-'.$suffixe,
+            'code_suivi' => Str::upper(Str::random(9)),
+            'brouillon' => false,
+        ]);
+
+        $compteClient = $this->utilisateur($agence, RoleUtilisateur::Client, 'c-'.$suffixe, $client->id);
+
+        return [$transitaire, $dossier, $compteClient];
+    }
+
+    private function utilisateur(Agence $agence, RoleUtilisateur $role, string $identifiant, ?int $clientId = null): User
+    {
+        return User::create([
+            'agence_id' => $agence->id,
+            'client_id' => $clientId,
+            'nom' => 'Utilisateur test',
+            'email' => $identifiant.'@example.test',
+            'password' => 'motdepasse-test',
+            'role' => $role,
+            'statut_activation' => StatutActivation::Actif,
+        ]);
+    }
+}

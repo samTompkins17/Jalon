@@ -20,6 +20,7 @@ use App\Http\Controllers\PortailController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Middleware\AdministrationPlateforme;
 use App\Http\Middleware\AgenceActive;
+use App\Http\Middleware\EspaceInterne;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -105,8 +106,6 @@ Route::middleware(['auth', AdministrationPlateforme::class])
     });
 
 Route::middleware(['auth', AgenceActive::class])->group(function () {
-    Route::get('/tableau-de-bord', [DashboardController::class, 'index'])->name('tableau-de-bord');
-
     // Profil et préférences.
     Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');
     Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
@@ -114,70 +113,75 @@ Route::middleware(['auth', AgenceActive::class])->group(function () {
     Route::put('/profil/mot-de-passe', [ProfilController::class, 'updatePassword'])->name('profil.mot-de-passe');
     Route::put('/profil/preferences', [ProfilController::class, 'updatePreferences'])->name('profil.preferences');
 
-    // Dossiers.
-    Route::get('/dossiers', [DossierController::class, 'index'])->name('dossiers.index');
-    Route::get('/dossiers/creer', [DossierController::class, 'create'])->name('dossiers.creation');
-    Route::post('/dossiers', [DossierController::class, 'store'])->name('dossiers.store');
-    Route::get('/dossiers/{dossier}', [DossierController::class, 'show'])->name('dossiers.show');
-    Route::get('/dossiers/{dossier}/modifier', [DossierController::class, 'edit'])->name('dossiers.edit');
-    Route::put('/dossiers/{dossier}', [DossierController::class, 'update'])->name('dossiers.update');
-    Route::delete('/dossiers/{dossier}', [DossierController::class, 'destroy'])->name('dossiers.archiver');
-    Route::post('/dossiers/{dossier}/jalon', [DossierController::class, 'avancerJalon'])->name('dossiers.jalon');
-    Route::post('/dossiers/{dossier}/jalon/recul', [DossierController::class, 'reculerJalon'])->name('dossiers.jalon.recul');
-    Route::post('/dossiers/{dossier}/documents', [DossierController::class, 'ajouterDocument'])->name('dossiers.documents.store');
-    Route::post('/dossiers/{dossier}/documents/{document}/valider', [DossierController::class, 'validerDocument'])->name('dossiers.documents.valider');
-    Route::delete('/dossiers/{dossier}/documents/{document}', [DossierController::class, 'supprimerDocument'])->name('dossiers.documents.destroy');
-    Route::get('/dossiers/{dossier}/documents/{document}/telecharger', [DossierController::class, 'telechargerDocument'])->name('dossiers.documents.telecharger');
-    Route::post('/dossiers/{dossier}/conteneurs', [DossierController::class, 'ajouterConteneur'])->name('dossiers.conteneurs.store');
-    Route::post('/dossiers/{dossier}/couts', [DossierController::class, 'ajouterCout'])->name('dossiers.couts.store');
-    Route::delete('/dossiers/{dossier}/couts/{cout}', [DossierController::class, 'supprimerCout'])->name('dossiers.couts.destroy');
+    // Espace interne : les comptes clients sont renvoyés vers le portail.
+    Route::middleware(EspaceInterne::class)->group(function () {
+        Route::get('/tableau-de-bord', [DashboardController::class, 'index'])->name('tableau-de-bord');
 
-    // Exports et rapports.
-    Route::get('/exports', [ExportController::class, 'index'])->name('exports.index');
-    Route::get('/exports/{type}/csv', [ExportController::class, 'csv'])->name('exports.csv');
+        // Dossiers.
+        Route::get('/dossiers', [DossierController::class, 'index'])->name('dossiers.index');
+        Route::get('/dossiers/creer', [DossierController::class, 'create'])->name('dossiers.creation');
+        Route::post('/dossiers', [DossierController::class, 'store'])->name('dossiers.store');
+        Route::get('/dossiers/{dossier}', [DossierController::class, 'show'])->name('dossiers.show');
+        Route::get('/dossiers/{dossier}/modifier', [DossierController::class, 'edit'])->name('dossiers.edit');
+        Route::put('/dossiers/{dossier}', [DossierController::class, 'update'])->name('dossiers.update');
+        Route::delete('/dossiers/{dossier}', [DossierController::class, 'destroy'])->name('dossiers.archiver');
+        Route::post('/dossiers/{dossier}/jalon', [DossierController::class, 'avancerJalon'])->name('dossiers.jalon');
+        Route::post('/dossiers/{dossier}/jalon/recul', [DossierController::class, 'reculerJalon'])->name('dossiers.jalon.recul');
+        Route::post('/dossiers/{dossier}/documents', [DossierController::class, 'ajouterDocument'])->name('dossiers.documents.store');
+        Route::post('/dossiers/{dossier}/documents/{document}/valider', [DossierController::class, 'validerDocument'])->name('dossiers.documents.valider');
+        Route::delete('/dossiers/{dossier}/documents/{document}', [DossierController::class, 'supprimerDocument'])->name('dossiers.documents.destroy');
+        Route::get('/dossiers/{dossier}/documents/{document}/telecharger', [DossierController::class, 'telechargerDocument'])->name('dossiers.documents.telecharger');
+        Route::post('/dossiers/{dossier}/conteneurs', [DossierController::class, 'ajouterConteneur'])->name('dossiers.conteneurs.store');
+        Route::post('/dossiers/{dossier}/couts', [DossierController::class, 'ajouterCout'])->name('dossiers.couts.store');
+        Route::delete('/dossiers/{dossier}/couts/{cout}', [DossierController::class, 'supprimerCout'])->name('dossiers.couts.destroy');
 
-    // Paramètres de l'agence.
-    Route::get('/parametres', [ParametresController::class, 'index'])->name('parametres.index');
-    Route::put('/parametres', [ParametresController::class, 'update'])->name('parametres.update');
-    Route::post('/parametres/email-test', [ParametresController::class, 'envoyerMailTest'])->name('parametres.email-test');
+        // Exports et rapports.
+        Route::get('/exports', [ExportController::class, 'index'])->name('exports.index');
+        Route::get('/exports/{type}/csv', [ExportController::class, 'csv'])->name('exports.csv');
 
-    // Facturation.
-    Route::get('/facturation', [FactureController::class, 'index'])->name('facturation.index');
-    Route::get('/facturation/creer', [FactureController::class, 'create'])->name('facturation.creation');
-    Route::post('/facturation', [FactureController::class, 'store'])->name('facturation.store');
-    Route::get('/facturation/{facture}', [FactureController::class, 'show'])->name('facturation.show');
-    Route::get('/facturation/{facture}/imprimable', [FactureController::class, 'imprimable'])->name('facturation.imprimable');
-    Route::post('/facturation/{facture}/paiement', [FactureController::class, 'paiement'])->name('facturation.paiement');
+        // Paramètres de l'agence.
+        Route::get('/parametres', [ParametresController::class, 'index'])->name('parametres.index');
+        Route::put('/parametres', [ParametresController::class, 'update'])->name('parametres.update');
+        Route::post('/parametres/email-test', [ParametresController::class, 'envoyerMailTest'])->name('parametres.email-test');
 
-    // Clients.
-    Route::get('/clients', [ClientController::class, 'index'])->name('clients.index');
-    Route::get('/clients/creer', [ClientController::class, 'create'])->name('clients.creation');
-    Route::post('/clients', [ClientController::class, 'store'])->name('clients.store');
-    Route::get('/clients/{client}', [ClientController::class, 'show'])->name('clients.show');
-    Route::get('/clients/{client}/modifier', [ClientController::class, 'edit'])->name('clients.edit');
-    Route::put('/clients/{client}', [ClientController::class, 'update'])->name('clients.update');
-    Route::delete('/clients/{client}', [ClientController::class, 'archiver'])->name('clients.archiver');
-    Route::post('/clients/{client}/invitation', [ClientController::class, 'renvoyerInvitation'])->name('clients.invitation');
+        // Facturation.
+        Route::get('/facturation', [FactureController::class, 'index'])->name('facturation.index');
+        Route::get('/facturation/creer', [FactureController::class, 'create'])->name('facturation.creation');
+        Route::post('/facturation', [FactureController::class, 'store'])->name('facturation.store');
+        Route::get('/facturation/{facture}', [FactureController::class, 'show'])->name('facturation.show');
+        Route::get('/facturation/{facture}/imprimable', [FactureController::class, 'imprimable'])->name('facturation.imprimable');
+        Route::post('/facturation/{facture}/paiement', [FactureController::class, 'paiement'])->name('facturation.paiement');
 
-    // Alertes.
-    Route::get('/alertes', [AlerteController::class, 'index'])->name('alertes.index');
-    Route::post('/alertes/tout-lu', [AlerteController::class, 'toutMarquerLu'])->name('alertes.tout-lu');
-    Route::post('/alertes/{alerte}/lue', [AlerteController::class, 'marquerLue'])->name('alertes.lue');
-    Route::post('/alertes/{alerte}/non-lue', [AlerteController::class, 'marquerNonLue'])->name('alertes.non-lue');
+        // Clients.
+        Route::get('/clients', [ClientController::class, 'index'])->name('clients.index');
+        Route::get('/clients/creer', [ClientController::class, 'create'])->name('clients.creation');
+        Route::post('/clients', [ClientController::class, 'store'])->name('clients.store');
+        Route::get('/clients/{client}', [ClientController::class, 'show'])->name('clients.show');
+        Route::get('/clients/{client}/modifier', [ClientController::class, 'edit'])->name('clients.edit');
+        Route::put('/clients/{client}', [ClientController::class, 'update'])->name('clients.update');
+        Route::delete('/clients/{client}', [ClientController::class, 'archiver'])->name('clients.archiver');
+        Route::post('/clients/{client}/invitation', [ClientController::class, 'renvoyerInvitation'])->name('clients.invitation');
 
-    // Conteneurs.
-    Route::get('/conteneurs', [ConteneurController::class, 'index'])->name('conteneurs.index');
-    Route::get('/conteneurs/{conteneur}', [ConteneurController::class, 'show'])->name('conteneurs.show');
-    Route::post('/conteneurs/{conteneur}/statut', [ConteneurController::class, 'updateStatut'])->name('conteneurs.statut');
+        // Alertes.
+        Route::get('/alertes', [AlerteController::class, 'index'])->name('alertes.index');
+        Route::post('/alertes/tout-lu', [AlerteController::class, 'toutMarquerLu'])->name('alertes.tout-lu');
+        Route::post('/alertes/{alerte}/lue', [AlerteController::class, 'marquerLue'])->name('alertes.lue');
+        Route::post('/alertes/{alerte}/non-lue', [AlerteController::class, 'marquerNonLue'])->name('alertes.non-lue');
 
-    // Équipe et invitations.
-    Route::get('/equipe', [EquipeController::class, 'index'])->name('equipe.index');
-    Route::get('/equipe/inviter', [EquipeController::class, 'create'])->name('equipe.inviter');
-    Route::post('/equipe/inviter', [EquipeController::class, 'store'])->name('equipe.invitation.store');
-    Route::post('/equipe/invitations/{invitation}/renvoyer', [EquipeController::class, 'renvoyer'])->name('equipe.invitation.renvoyer');
-    Route::delete('/equipe/invitations/{invitation}', [EquipeController::class, 'annuler'])->name('equipe.invitation.annuler');
-    Route::post('/equipe/membres/{membre}/statut', [EquipeController::class, 'changerStatut'])->name('equipe.membre.statut');
-    Route::post('/equipe/membres/{membre}/role', [EquipeController::class, 'changerRole'])->name('equipe.membre.role');
+        // Conteneurs.
+        Route::get('/conteneurs', [ConteneurController::class, 'index'])->name('conteneurs.index');
+        Route::get('/conteneurs/{conteneur}', [ConteneurController::class, 'show'])->name('conteneurs.show');
+        Route::post('/conteneurs/{conteneur}/statut', [ConteneurController::class, 'updateStatut'])->name('conteneurs.statut');
+
+        // Équipe et invitations.
+        Route::get('/equipe', [EquipeController::class, 'index'])->name('equipe.index');
+        Route::get('/equipe/inviter', [EquipeController::class, 'create'])->name('equipe.inviter');
+        Route::post('/equipe/inviter', [EquipeController::class, 'store'])->name('equipe.invitation.store');
+        Route::post('/equipe/invitations/{invitation}/renvoyer', [EquipeController::class, 'renvoyer'])->name('equipe.invitation.renvoyer');
+        Route::delete('/equipe/invitations/{invitation}', [EquipeController::class, 'annuler'])->name('equipe.invitation.annuler');
+        Route::post('/equipe/membres/{membre}/statut', [EquipeController::class, 'changerStatut'])->name('equipe.membre.statut');
+        Route::post('/equipe/membres/{membre}/role', [EquipeController::class, 'changerRole'])->name('equipe.membre.role');
+    });
 
     // Portail client (lecture seule).
     Route::get('/portail', [PortailController::class, 'index'])->name('portail.tableau-de-bord');
