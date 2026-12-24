@@ -51,7 +51,7 @@
                             </div>
 
                             <div class="droite actions-invitation flex items-center gap-2">
-                                <x-badge variante="jaune">En attente</x-badge>
+                                <x-badge variante="jaune">{{ $invitation->expires_at->isPast() ? 'Expirée' : 'En attente' }}</x-badge>
 
                                 @if ($peutGerer)
                                     <form method="POST" action="{{ route('equipe.invitation.renvoyer', $invitation) }}">
