@@ -38,10 +38,13 @@ enum EcheanceAlerte: string
 
     public static function depuisJoursRestants(int $jours): ?self
     {
-        return match ($jours) {
-            2 => self::J2,
-            1 => self::J1,
-            0 => self::J0,
+        // J0 couvre aussi les franchises déjà dépassées (jours négatifs) :
+        // un conteneur ajouté en retard ou un jour de planificateur manqué
+        // déclenchent quand même l'alerte critique.
+        return match (true) {
+            $jours === 2 => self::J2,
+            $jours === 1 => self::J1,
+            $jours <= 0 => self::J0,
             default => null,
         };
     }

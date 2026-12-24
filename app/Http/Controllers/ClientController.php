@@ -172,6 +172,18 @@ class ClientController extends Controller
         $this->verifierAgence($request, $client);
 
         $nom = $client->nom;
+
+        // Le compte portail et ses invitations en attente sont désactivés
+        // pour que l'espace client ne réponde plus après l'archivage.
+        $client->utilisateur?->forceFill([
+            'statut_activation' => StatutActivation::Expire,
+        ])->save();
+
+        $client->invitations()
+            ->whereNull('accepted_at')
+            ->where('expires_at', '>', now())
+            ->update(['expires_at' => now()]);
+
         $client->delete();
 
         $journal->enregistrer('Archivage client', 'Client '.$nom.' archivé.', null, $request->user());
@@ -189,6 +201,18 @@ class ClientController extends Controller
 
         if (! $client->email) {
             return back()->with('erreur', 'Renseignez d\'abord une adresse e-mail pour ce client.');
+        }
+
+        // Un e-mail déjà rattaché à un autre compte ne peut pas recevoir une
+        // invitation (client_id NULL = compte interne, jamais « égal »).
+        $conflit = User::where('email', mb_strtolower($client->email))
+            ->where(fn ($requete) => $requete
+                ->whereNull('client_id')
+                ->orWhere('client_id', '!=', $client->id))
+            ->exists();
+
+        if ($conflit) {
+            return back()->with('erreur', 'Cette adresse e-mail est déjà utilisée par un autre compte : modifiez-la sur la fiche client ou sur le compte existant.');
         }
 
         $envoye = $this->inviter($client, $request->user());
@@ -226,7 +250,17 @@ class ClientController extends Controller
     /** Envoie (ou rejoue) l'invitation ; renvoie faux si aucun e-mail n'est parti. */
     private function inviter(Client $client, User $auteur): bool
     {
-        $utilisateur = $client->utilisateur ?? User::create([
+        $email = mb_strtolower($client->email);
+
+        // Garde-fou : un e-mail déjà pris par un autre compte (employé ou
+        // portail d'un autre client) ne doit pas provoquer d'erreur 500.
+        $existant = User::where('email', $email)->first();
+
+        if ($existant && $existant->client_id !== $client->id) {
+            return false;
+        }
+
+        $utilisateur = $client->utilisateur ?? $existant ?? User::create([
             'agence_id' => $client->agence_id,
             'nom' => $client->contact_nom ?: $client->nom,
             'email' => mb_strtolower($client->email),

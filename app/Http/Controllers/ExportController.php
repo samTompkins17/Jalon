@@ -92,7 +92,10 @@ class ExportController extends Controller
             fputcsv($sortie, $entetes, ';');
 
             foreach ($lignes as $ligne) {
-                fputcsv($sortie, $ligne, ';');
+                // Neutralise les formules Excel/Sheets (=, +, -, @ en tête
+                // de cellule) pour qu'un client ou un libellé ne soit pas
+                // exécuté à l'ouverture du CSV.
+                fputcsv($sortie, array_map($this->celluleCsv(...), $ligne), ';');
             }
 
             fclose($sortie);
@@ -231,6 +234,16 @@ class ExportController extends Controller
         };
 
         return $jours ? now()->subDays($jours)->startOfDay() : null;
+    }
+
+    /** Préfixe d'une apostrophe les valeurs qui ressembleraient à une formule. */
+    private function celluleCsv(mixed $valeur): mixed
+    {
+        if (is_string($valeur) && preg_match('/^[=+\-@]/', $valeur)) {
+            return "'".$valeur;
+        }
+
+        return $valeur;
     }
 
     private function autoriser(Request $request): void

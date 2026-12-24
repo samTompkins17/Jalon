@@ -12,6 +12,7 @@ use App\Models\HistoriqueStatut;
 use App\Models\JalonConfig;
 use App\Models\Regime;
 use App\Models\User;
+use App\Services\AlerteService;
 use App\Services\FranchiseService;
 use App\Services\JournalService;
 use App\Services\ReferenceService;
@@ -227,6 +228,19 @@ class DossierController extends Controller
             'brouillon' => $request->boolean('brouillon'),
         ]);
 
+        // La franchise dépend de la ligne maritime : si elle change, les
+        // fins de franchise des conteneurs sont recalculées.
+        if ($dossier->wasChanged('ligne_maritime')) {
+            $franchise = app(FranchiseService::class);
+
+            foreach ($dossier->conteneurs as $conteneur) {
+                $conteneur->forceFill(['ligne_maritime' => $dossier->ligne_maritime])->save();
+                $franchise->appliquer($conteneur, $dossier->ligne_maritime);
+            }
+
+            app(AlerteService::class)->generer();
+        }
+
         app(JournalService::class)->enregistrer('dossier', 'Dossier '.$dossier->reference.' modifié', $dossier);
 
         return redirect()
@@ -252,6 +266,7 @@ class DossierController extends Controller
         $this->autoriserConsultation($request, $dossier);
         $this->autoriser($request, 'modifier_dossiers');
 
+        abort_if($dossier->brouillon, 422, 'Un brouillon ne peut pas avancer de jalon : finalisez d\'abord le dossier.');
         abort_if($dossier->jalon_actuel >= 9, 422, 'Le dossier est déjà au dernier jalon.');
 
         $donnees = $request->validate([
@@ -423,6 +438,11 @@ class DossierController extends Controller
         $this->autoriserConsultation($request, $dossier);
         $this->autoriser($request, 'modifier_dossiers');
 
+        // Le numéro est normalisé (majuscules, sans espaces) AVANT la
+        // validation d'unicité, sinon « MSCU 123 » passait puis entrait
+        // en double de « MSCU123 » et provoquait une erreur 500.
+        $request->merge(['numero' => mb_strtoupper(str_replace(' ', '', (string) $request->input('numero')))]);
+
         $donnees = $request->validate([
             'numero' => ['required', 'string', 'max:20', 'unique:conteneurs,numero'],
             'type' => ['required', Rule::in(['20DV', '40DV', '20HC', '40HC', '20RF', '40RF'])],
@@ -436,7 +456,7 @@ class DossierController extends Controller
 
         $conteneur = Conteneur::create([
             'dossier_id' => $dossier->id,
-            'numero' => mb_strtoupper(str_replace(' ', '', $donnees['numero'])),
+            'numero' => $donnees['numero'],
             'type' => $donnees['type'],
             'taille' => str_starts_with($donnees['type'], '20') ? '20 pieds' : '40 pieds',
             'statut' => StatutConteneur::AuPort,
@@ -446,6 +466,11 @@ class DossierController extends Controller
         ]);
 
         app(FranchiseService::class)->appliquer($conteneur, $dossier->ligne_maritime);
+
+        // Franchise éventuellement déjà dépassée à l'arrivée : l'alerte J0
+        // est créée tout de suite au lieu d'attendre le passage du
+        // planificateur (qui rattrape aussi une journée manquée).
+        app(AlerteService::class)->generer();
 
         $conteneur->evenements()->create([
             'type' => 'arrivee',

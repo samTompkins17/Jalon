@@ -98,6 +98,11 @@ class PortailController extends Controller
         abort_unless($utilisateur?->estClient(), 403, 'Le portail est réservé aux comptes clients.');
         abort_unless($utilisateur->client_id, 403, 'Votre compte n\'est rattaché à aucune fiche client.');
 
-        return $utilisateur->client;
+        // Fiche client archivée : le compte est refusé proprement (403)
+        // au lieu de planter sur un modèle null.
+        $client = $utilisateur->client;
+        abort_unless($client, 403, 'Votre fiche client est introuvable. Contactez votre transitaire.');
+
+        return $client;
     }
 }

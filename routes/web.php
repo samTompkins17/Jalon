@@ -40,7 +40,11 @@ Route::get('/', function () {
 });
 
 Route::view('/conditions-utilisation', 'conditions')->name('conditions');
-Route::view('/animations', 'animations-demo')->name('animations');
+
+// Page de démonstration des animations : inutile en production.
+if (! app()->environment('production')) {
+    Route::view('/animations', 'animations-demo')->name('animations');
+}
 
 // Demande de démonstration ouverte à tous (formulaire et créneau).
 Route::get('/demo', [DemoController::class, 'create'])->name('demo');
@@ -188,4 +192,3 @@ Route::middleware(['auth', AgenceActive::class])->group(function () {
     Route::get('/portail/dossiers/{dossier}', [PortailController::class, 'dossier'])->name('portail.dossier');
     Route::get('/portail/dossiers/{dossier}/documents/{document}', [PortailController::class, 'document'])->name('portail.document');
 });
-

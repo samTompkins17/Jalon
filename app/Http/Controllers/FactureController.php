@@ -8,6 +8,7 @@ use App\Models\Client;
 use App\Models\Dossier;
 use App\Models\Facture;
 use App\Models\Paiement;
+use App\Models\ParametreAgence;
 use App\Services\FactureService;
 use App\Services\JournalService;
 use App\Services\ReferenceService;
@@ -235,33 +236,40 @@ class FactureController extends Controller
             'date_paiement.required' => 'Renseignez la date du règlement.',
         ]);
 
-        $facture->loadSum('paiements', 'montant');
-        $restant = max(0, $facture->total - (float) ($facture->paiements_sum_montant ?? 0));
+        // Verrou pessimiste : deux encaissements simultanés sur la même
+        // facture se succèdent au lieu de doubler le montant encaissé.
+        DB::transaction(function () use ($request, $facture, $donnees, $service, $journal) {
+            /** @var Facture $verrouillee */
+            $verrouillee = Facture::whereKey($facture->id)->lockForUpdate()->firstOrFail();
+            $verrouillee->loadSum('paiements', 'montant');
 
-        if ((float) $donnees['montant'] > $restant + 0.5) {
-            return back()
-                ->withInput()
-                ->withErrors(['montant' => 'Le montant dépasse le solde restant de '.Format::nombre($restant).' FCFA.']);
-        }
+            $restant = max(0, $verrouillee->total - (float) ($verrouillee->paiements_sum_montant ?? 0));
 
-        Paiement::create([
-            'facture_id' => $facture->id,
-            'montant' => $donnees['montant'],
-            'mode' => $donnees['mode'],
-            'date_paiement' => $donnees['date_paiement'],
-            'reference' => $donnees['reference'] ?? null,
-            'enregistre_par' => $request->user()->id,
-        ]);
+            if ((float) $donnees['montant'] > $restant + 0.5) {
+                throw ValidationException::withMessages([
+                    'montant' => 'Le montant dépasse le solde restant de '.Format::nombre($restant).' FCFA.',
+                ]);
+            }
 
-        $service->rafraichirStatut($facture->fresh(['lignes', 'paiements']));
+            Paiement::create([
+                'facture_id' => $verrouillee->id,
+                'montant' => $donnees['montant'],
+                'mode' => $donnees['mode'],
+                'date_paiement' => $donnees['date_paiement'],
+                'reference' => $donnees['reference'] ?? null,
+                'enregistre_par' => $request->user()->id,
+            ]);
 
-        $journal->enregistrer(
-            'Paiement reçu',
-            Format::nombre($donnees['montant']).' FCFA reçus sur la facture '.$facture->numero.'.',
-            $facture->dossier,
-            $request->user(),
-            $facture,
-        );
+            $service->rafraichirStatut($verrouillee->fresh(['lignes', 'paiements']));
+
+            $journal->enregistrer(
+                'Paiement reçu',
+                Format::nombre($donnees['montant']).' FCFA reçus sur la facture '.$verrouillee->numero.'.',
+                $verrouillee->dossier,
+                $request->user(),
+                $verrouillee,
+            );
+        });
 
         return redirect()
             ->route('facturation.show', $facture)
@@ -281,10 +289,10 @@ class FactureController extends Controller
         return view('facturation.imprimable', [
             'facture' => $facture,
             'mentionTva' => $agenceId
-                ? \App\Models\ParametreAgence::valeur($agenceId, 'facture_mention_tva', true)
+                ? ParametreAgence::valeur($agenceId, 'facture_mention_tva', true)
                 : true,
             'piedPage' => $agenceId
-                ? \App\Models\ParametreAgence::valeur($agenceId, 'facture_pied_page')
+                ? ParametreAgence::valeur($agenceId, 'facture_pied_page')
                 : null,
         ]);
     }

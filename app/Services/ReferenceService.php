@@ -45,7 +45,13 @@ class ReferenceService
      */
     public function apercu(Agence $agence, string $type): string
     {
-        [$numero] = $this->suivantLibre($agence, $type, (int) $agence->{"{$type}_increment"});
+        // Si l'année enregistrée est dépassée, le compteur repartira à 1 :
+        // l'aperçu doit montrer la même référence que la prochaine création.
+        $increment = (int) $agence->{"{$type}_annee"} === (int) now()->year
+            ? (int) $agence->{"{$type}_increment"}
+            : 1;
+
+        [$numero] = $this->suivantLibre($agence, $type, $increment);
 
         return $numero;
     }
@@ -61,7 +67,8 @@ class ReferenceService
         [$modele, $champ] = self::REFERENCES[$type];
         $longueur = self::LONGUEURS[$type] ?? 4;
         $prefixe = $agence->{"{$type}_prefixe"};
-        $annee = $agence->{"{$type}_annee"};
+        // L'année des références suit toujours l'année courante.
+        $annee = (int) now()->year;
 
         // Les références sont uniques par agence : le verrou posé sur la ligne
         // de l'agence suffit à écarter deux créations simultanées, et la
@@ -89,6 +96,15 @@ class ReferenceService
             $verrouillee = Agence::whereKey($agence->getKey())->lockForUpdate()->firstOrFail();
 
             $champIncrement = "{$type}_increment";
+            $champAnnee = "{$type}_annee";
+
+            // Changement d'année : le compteur repart à 1 et l'année
+            // enregistrée est réalignée sur l'année courante.
+            if ((int) $verrouillee->{$champAnnee} !== (int) now()->year) {
+                $verrouillee->{$champAnnee} = (int) now()->year;
+                $verrouillee->{$champIncrement} = 1;
+            }
+
             [$numero, $incrementSuivant] = $this->suivantLibre($verrouillee, $type, (int) $verrouillee->{$champIncrement});
 
             $verrouillee->{$champIncrement} = $incrementSuivant;
