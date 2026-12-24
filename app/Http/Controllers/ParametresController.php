@@ -173,7 +173,6 @@ class ParametresController extends Controller
             'devise' => ['required', 'string', 'max:10'],
             'delai_franchise_defaut' => ['required', 'integer', 'min:1', 'max:30'],
             'dossier_prefixe' => ['required', 'string', 'max:10'],
-            'dossier_annee' => ['required', 'integer', 'min:2020', 'max:2100'],
         ], [
             'delai_franchise_defaut.required' => 'Renseignez le délai de franchise par défaut.',
             'dossier_prefixe.required' => 'Renseignez le préfixe des dossiers.',
@@ -187,14 +186,13 @@ class ParametresController extends Controller
         $donnees = $request->validate([
             'tva_taux' => ['required', 'numeric', 'min:0', 'max:30'],
             'facture_prefixe' => ['required', 'string', 'max:10'],
-            'facture_annee' => ['required', 'integer', 'min:2020', 'max:2100'],
             'facture_delai_paiement' => ['required', 'integer', 'min:0', 'max:120'],
         ], [
             'tva_taux.required' => 'Renseignez le taux de TVA.',
             'facture_prefixe.required' => 'Renseignez le préfixe des factures.',
         ]);
 
-        $agence->update(collect($donnees)->only(['tva_taux', 'facture_prefixe', 'facture_annee'])->all());
+        $agence->update(collect($donnees)->only(['tva_taux', 'facture_prefixe'])->all());
 
         $this->poser($agence->id, 'facture_delai_paiement', (int) $donnees['facture_delai_paiement'], 'facturation');
         $this->poser($agence->id, 'facture_mention_tva', $request->boolean('facture_mention_tva'), 'facturation');

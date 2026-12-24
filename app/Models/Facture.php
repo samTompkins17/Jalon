@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\ResoutParAgence;
 use App\Enums\StatutFacture;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Facture extends Model
 {
+    use ResoutParAgence;
+
     use HasFactory;
 
     protected $fillable = [

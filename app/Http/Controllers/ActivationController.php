@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ParametreAgence;
 use App\Enums\StatutActivation;
 use App\Models\Invitation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class ActivationController extends Controller
@@ -36,11 +36,11 @@ class ActivationController extends Controller
         abort_unless($invitation && ! $invitation->estExpiree() && $invitation->user, 404);
 
         $donnees = $request->validate([
-            'password' => ['required', 'string', 'confirmed', Password::min(8)->letters()->numbers()],
+            'password' => ['required', 'string', 'confirmed', ParametreAgence::regleMotDePasse($invitation->agence_id)],
         ], [
             'password.required' => 'Choisissez un mot de passe.',
             'password.confirmed' => 'Les deux mots de passe ne correspondent pas.',
-            'password.min' => 'Le mot de passe doit contenir au moins 8 caractères.',
+            'password.min' => 'Le mot de passe doit contenir au moins :min caractères.',
         ]);
 
         $membre = $invitation->user;

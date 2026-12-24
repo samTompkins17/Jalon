@@ -112,6 +112,7 @@ class FactureController extends Controller
                 ->get(),
             'numero' => (new ReferenceService)->apercu($agence, 'facture'),
             'tvaTaux' => (float) ($agence->tva_taux ?? 18),
+            'delaiPaiement' => (int) ParametreAgence::valeur($agence->id, 'facture_delai_paiement', 30),
             'clientSelectionne' => $clientSelectionne,
             'dossierSelectionne' => $request->query('dossier'),
         ]);
@@ -173,6 +174,15 @@ class FactureController extends Controller
             ]);
         }
 
+        $sousTotal = collect($donnees['lignes'])
+            ->sum(fn ($ligne) => round((float) $ligne['quantite'] * (float) $ligne['prix_unitaire']));
+
+        if ((float) ($donnees['remise'] ?? 0) > $sousTotal) {
+            throw ValidationException::withMessages([
+                'remise' => 'La remise ne peut pas dépasser le montant des prestations.',
+            ]);
+        }
+
         $facture = DB::transaction(function () use ($donnees, $request, $agence, $references) {
             $facture = Facture::create([
                 'agence_id' => $agence->id,
@@ -227,13 +237,14 @@ class FactureController extends Controller
         $donnees = $request->validate([
             'montant' => ['required', 'numeric', 'min:1'],
             'mode' => ['required', Rule::enum(ModePaiement::class)],
-            'date_paiement' => ['required', 'date'],
+            'date_paiement' => ['required', 'date', 'before_or_equal:today'],
             'reference' => ['nullable', 'string', 'max:60'],
         ], [
             'montant.required' => 'Renseignez le montant encaissé.',
             'montant.min' => 'Le montant doit être supérieur à zéro.',
             'mode.required' => 'Choisissez le mode de paiement.',
             'date_paiement.required' => 'Renseignez la date du règlement.',
+            'date_paiement.before_or_equal' => 'La date du règlement ne peut pas être dans le futur.',
         ]);
 
         // Verrou pessimiste : deux encaissements simultanés sur la même

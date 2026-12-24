@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\ResoutParAgence;
 use App\Enums\EcheanceAlerte;
 use App\Enums\StatutConteneur;
 use Carbon\CarbonInterface;
@@ -15,6 +16,8 @@ use Illuminate\Support\Collection;
 
 class Dossier extends Model
 {
+    use ResoutParAgence;
+
     use HasFactory, SoftDeletes;
 
     protected $fillable = [

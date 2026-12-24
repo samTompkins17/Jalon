@@ -21,6 +21,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class DossierController extends Controller
@@ -224,6 +225,12 @@ class DossierController extends Controller
 
         $donnees = $this->valider($request, $dossier);
 
+        if ((int) $donnees['client_id'] !== (int) $dossier->client_id && $dossier->factures()->exists()) {
+            throw ValidationException::withMessages([
+                'client_id' => 'Ce dossier a déjà des factures : son client ne peut plus être changé.',
+            ]);
+        }
+
         $dossier->update($donnees + [
             'brouillon' => $request->boolean('brouillon'),
         ]);
@@ -238,7 +245,7 @@ class DossierController extends Controller
                 $franchise->appliquer($conteneur, $dossier->ligne_maritime);
             }
 
-            app(AlerteService::class)->generer();
+            app(AlerteService::class)->generer(conteneurIds: $dossier->conteneurs->modelKeys());
         }
 
         app(JournalService::class)->enregistrer('dossier', 'Dossier '.$dossier->reference.' modifié', $dossier);
@@ -470,7 +477,7 @@ class DossierController extends Controller
         // Franchise éventuellement déjà dépassée à l'arrivée : l'alerte J0
         // est créée tout de suite au lieu d'attendre le passage du
         // planificateur (qui rattrape aussi une journée manquée).
-        app(AlerteService::class)->generer();
+        app(AlerteService::class)->generer(conteneurIds: [$conteneur->id]);
 
         $conteneur->evenements()->create([
             'type' => 'arrivee',

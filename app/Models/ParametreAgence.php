@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ParametreAgence extends Model
@@ -27,6 +28,14 @@ class ParametreAgence extends Model
         $parametre = static::where('agence_id', $agenceId)->where('cle', $cle)->first();
 
         return $parametre?->valeur ?? ($defaut ?? (static::valeursParDefaut()[$cle] ?? null));
+    }
+
+    /** Règle de mot de passe choisie par l'agence (8 caractères au minimum). */
+    public static function regleMotDePasse(?int $agenceId): Password
+    {
+        $longueur = $agenceId ? (int) static::valeur($agenceId, 'securite_longueur_mot_de_passe') : 8;
+
+        return Password::min(max(8, $longueur))->letters()->numbers();
     }
 
     /** Valeurs par défaut de tous les paramètres (clé => valeur). */

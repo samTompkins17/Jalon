@@ -82,7 +82,6 @@
                             <x-champ nom="devise" label="Devise" requis :valeur="$agence->devise ?? 'FCFA'" />
                             <x-champ nom="delai_franchise_defaut" label="Franchise par défaut (jours)" type="number" min="1" max="30" requis :valeur="$agence->delai_franchise_defaut" />
                             <x-champ nom="dossier_prefixe" label="Préfixe des dossiers" requis :valeur="$agence->dossier_prefixe" />
-                            <x-champ nom="dossier_annee" label="Année de numérotation" type="number" min="2020" max="2100" requis :valeur="$agence->dossier_annee" />
                         </div>
 
                         <p class="aide mt-3 text-[12px] text-muted">
@@ -188,7 +187,6 @@
                         <div class="groupe-champs">
                             <x-champ nom="tva_taux" label="TVA (%)" type="number" min="0" max="30" step="0.01" requis :valeur="$agence->tva_taux" />
                             <x-champ nom="facture_prefixe" label="Préfixe des factures" requis :valeur="$agence->facture_prefixe" />
-                            <x-champ nom="facture_annee" label="Année de numérotation" type="number" min="2020" max="2100" requis :valeur="$agence->facture_annee" />
                             <x-champ nom="facture_delai_paiement" label="Délai de paiement (jours)" type="number" min="0" max="120" requis :valeur="$valeur('facture_delai_paiement', 30)" />
                         </div>
 

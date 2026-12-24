@@ -50,7 +50,7 @@
 
                         <x-champ nom="date_facture" label="Date d'émission" type="date" requis :valeur="today()->format('Y-m-d')" />
 
-                        <x-champ nom="date_echeance" label="Date d'échéance" type="date" requis :valeur="today()->addDays(15)->format('Y-m-d')" />
+                        <x-champ nom="date_echeance" label="Date d'échéance" type="date" requis :valeur="today()->addDays($delaiPaiement)->format('Y-m-d')" />
                     </div>
 
                     <x-champ-zone nom="notes" label="Notes" placeholder="Mentions particulières, conditions de règlement…" />

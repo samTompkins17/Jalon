@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ParametreAgence;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class ProfilController extends Controller
@@ -69,12 +69,12 @@ class ProfilController extends Controller
     {
         $donnees = $request->validate([
             'mot_de_passe_actuel' => ['required', 'string'],
-            'password' => ['required', 'string', 'confirmed', Password::min(8)->letters()->numbers()],
+            'password' => ['required', 'string', 'confirmed', ParametreAgence::regleMotDePasse($request->user()->agence_id)],
         ], [
             'mot_de_passe_actuel.required' => 'Saisissez votre mot de passe actuel.',
             'password.required' => 'Saisissez le nouveau mot de passe.',
             'password.confirmed' => 'Les deux mots de passe ne correspondent pas.',
-            'password.min' => 'Le mot de passe doit contenir au moins 8 caractères.',
+            'password.min' => 'Le mot de passe doit contenir au moins :min caractères.',
         ]);
 
         if (! Hash::check($donnees['mot_de_passe_actuel'], $request->user()->password)) {

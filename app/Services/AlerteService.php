@@ -27,7 +27,7 @@ class AlerteService
     ];
 
     /** Retourne le nombre d'alertes nouvellement créées. */
-    public function generer(bool $envoyerEmail = true): int
+    public function generer(bool $envoyerEmail = true, ?array $conteneurIds = null, bool $respecterHeure = false): int
     {
         $creees = 0;
 
@@ -35,6 +35,7 @@ class AlerteService
             ->with(['dossier.agence', 'dossier.client', 'dossier.transitaire'])
             ->where('statut', StatutConteneur::AuPort)
             ->whereNotNull('fin_franchise')
+            ->when($conteneurIds !== null, fn ($requete) => $requete->whereKey($conteneurIds))
             ->get();
 
         foreach ($conteneurs as $conteneur) {
@@ -47,6 +48,15 @@ class AlerteService
             $dossier = $conteneur->dossier;
 
             if (! $dossier) {
+                continue;
+            }
+
+            if (! ParametreAgence::valeur($dossier->agence_id, 'alertes_seuil_'.strtolower($echeance->value), true)) {
+                continue;
+            }
+
+            if ($respecterHeure
+                && now()->format('H:i') < ParametreAgence::valeur($dossier->agence_id, 'alertes_heure_envoi', '07:00')) {
                 continue;
             }
 

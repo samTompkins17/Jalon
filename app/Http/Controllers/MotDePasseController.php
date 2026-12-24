@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ParametreAgence;
 use App\Mail\ReinitialisationMotDePasseMail;
 use App\Models\User;
 use App\Support\ExpediteurMail;
@@ -10,7 +11,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class MotDePasseController extends Controller
@@ -66,12 +66,12 @@ class MotDePasseController extends Controller
         $donnees = $request->validate([
             'token' => ['required', 'string'],
             'email' => ['required', 'string', 'email'],
-            'password' => ['required', 'string', 'confirmed', Password::min(8)->letters()->numbers()],
+            'password' => ['required', 'string', 'confirmed', ParametreAgence::regleMotDePasse(User::where('email', mb_strtolower((string) $request->input('email')))->value('agence_id'))],
         ], [
             'email.required' => 'Renseignez votre adresse e-mail.',
             'email.email' => 'Cette adresse e-mail n\'est pas valide.',
             'password.confirmed' => 'Les deux mots de passe ne correspondent pas.',
-            'password.min' => 'Le mot de passe doit contenir au moins 8 caractères.',
+            'password.min' => 'Le mot de passe doit contenir au moins :min caractères.',
         ]);
 
         $ligne = DB::table('password_reset_tokens')->where('email', $donnees['email'])->first();
