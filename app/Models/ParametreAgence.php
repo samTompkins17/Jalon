@@ -57,7 +57,7 @@ class ParametreAgence extends Model
             'facture_pied_page' => 'Merci de votre confiance. Règlement par virement ou Mobile Money.',
 
             // Sécurité
-            'securite_longueur_mot_de_passe' => 10,
+            'securite_longueur_mot_de_passe' => 8,
             'securite_expiration_invitation' => 7,
             'securite_inactivite_minutes' => 120,
 

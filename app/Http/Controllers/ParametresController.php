@@ -225,7 +225,7 @@ class ParametresController extends Controller
             return;
         }
 
-        $this->poser($agence->id, 'securite_longueur_mot_de_passe', max(8, (int) $request->input('securite_longueur_mot_de_passe', 10)), 'securite');
+        $this->poser($agence->id, 'securite_longueur_mot_de_passe', max(8, (int) $request->input('securite_longueur_mot_de_passe', 8)), 'securite');
         $this->poser($agence->id, 'securite_expiration_invitation', max(1, (int) $request->input('securite_expiration_invitation', 7)), 'securite');
         $this->poser($agence->id, 'securite_inactivite_minutes', max(15, (int) $request->input('securite_inactivite_minutes', 120)), 'securite');
     }

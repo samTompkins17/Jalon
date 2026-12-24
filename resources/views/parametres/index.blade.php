@@ -215,7 +215,7 @@
 
                     <x-carte titre="Sécurité et accès" sous-titre="Règles appliquées aux comptes de l'agence">
                         <div class="groupe-champs">
-                            <x-champ nom="securite_longueur_mot_de_passe" label="Longueur minimale du mot de passe" type="number" min="8" max="64" requis :valeur="$valeur('securite_longueur_mot_de_passe', 10)" />
+                            <x-champ nom="securite_longueur_mot_de_passe" label="Longueur minimale du mot de passe" type="number" min="8" max="64" requis :valeur="$valeur('securite_longueur_mot_de_passe', 8)" />
                             <x-champ nom="securite_expiration_invitation" label="Validité d'une invitation (jours)" type="number" min="1" max="30" requis :valeur="$valeur('securite_expiration_invitation', 7)" />
                             <x-champ nom="securite_inactivite_minutes" label="Déconnexion après inactivité (minutes)" type="number" min="15" max="1440" requis :valeur="$valeur('securite_inactivite_minutes', 120)" />
                         </div>

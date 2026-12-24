@@ -95,6 +95,10 @@ class CorrectionsSuiteTest extends TestCase
     public function test_la_longueur_de_mot_de_passe_de_l_agence_est_appliquee(): void
     {
         [$a] = $this->agence('aaa');
+        ParametreAgence::updateOrCreate(
+            ['agence_id' => $a->agence_id, 'cle' => 'securite_longueur_mot_de_passe'],
+            ['valeur' => 12, 'groupe' => 'securite'],
+        );
 
         $this->actingAs($a)->put(route('profil.mot-de-passe'), [
             'current_password' => 'abcdef12',
