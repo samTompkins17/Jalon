@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('titre', 'Équipe')
-@section('sous-titre', $membres->count().' collaborateur'.($membres->count() > 1 ? 's' : '').($invitations->isNotEmpty() ? ' · '.$invitations->count().' invitation'.($invitations->count() > 1 ? 's' : '').' en attente' : ''))
+@section('sous-titre', $membres->count().' collaborateur'.($membres->count() > 1 ? 's' : '').($invitations->isNotEmpty() ? ' · '.$invitations->count().' invitation'.($invitations->count() > 1 ? 's' : '').' à traiter' : ''))
 
 @section('actions')
     @if ($peutGerer)
@@ -46,7 +46,7 @@
                                 <p class="titre">{{ $invitation->nom ?: $invitation->email }}</p>
                                 <p class="detail">
                                     {{ $invitation->email }} · {{ $invitation->role->label() }} ·
-                                    expire le {{ $invitation->expires_at->translatedFormat('j M Y') }}
+                                    {{ $invitation->expires_at->isPast() ? 'expirée le' : 'expire le' }} {{ $invitation->expires_at->translatedFormat('j M Y') }}
                                 </p>
                             </div>
 

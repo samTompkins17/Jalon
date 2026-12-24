@@ -121,6 +121,7 @@ class AlerteService
             $utilisateurs = User::query()
                 ->where('agence_id', $alerte->agence_id)
                 ->whereIn('role', ['administrateur', 'transitaire'])
+                ->where('statut_activation', 'actif')
                 ->get();
         }
 

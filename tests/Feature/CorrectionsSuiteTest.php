@@ -13,6 +13,8 @@ use App\Models\Regime;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
@@ -116,6 +118,36 @@ class CorrectionsSuiteTest extends TestCase
             ->withSession(['derniere_activite' => now()->subMinutes(121)->timestamp])
             ->get(route('dossiers.index'))
             ->assertRedirect(route('connexion'));
+    }
+
+    public function test_un_lien_de_reinitialisation_de_plus_d_une_heure_est_refuse(): void
+    {
+        [$a] = $this->agence('aaa');
+        Auth::logout();
+        DB::table('password_reset_tokens')->insert([
+            'email' => $a->email, 'token' => Hash::make('jeton'), 'created_at' => now()->subMinutes(61),
+        ]);
+
+        $this->post(route('mot-de-passe.reinitialiser'), [
+            'token' => 'jeton', 'email' => $a->email,
+            'password' => 'nouveau123', 'password_confirmation' => 'nouveau123',
+        ])->assertSessionHasErrors('email');
+    }
+
+    public function test_un_membre_en_attente_ne_devient_pas_actif_par_le_bouton_statut(): void
+    {
+        [$a] = $this->agence('aaa');
+        $a->forceFill(['role' => 'administrateur', 'est_transitaire_solo' => false])->save();
+        $this->actingAs($a->fresh())->post(route('equipe.invitation.store'), [
+            'nom' => 'M', 'email' => 'm@example.test', 'role' => 'transitaire',
+        ]);
+        $membre = User::where('email', 'm@example.test')->firstOrFail();
+
+        $this->post(route('equipe.membre.statut', $membre))->assertSessionHas('erreur');
+        $this->assertSame('en_attente', $membre->fresh()->statut_activation->value);
+
+        $this->travel(30)->days();
+        $this->withSession(['derniere_activite' => now()->timestamp])->get(route('equipe.index'))->assertSee('m@example.test');
     }
 
     /** @return array{0: User, 1: Client, 2: Dossier, 3: Facture} */

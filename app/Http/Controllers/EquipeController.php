@@ -36,8 +36,9 @@ class EquipeController extends Controller
                 ->orderBy('nom')
                 ->get(),
             'invitations' => Invitation::where('agence_id', $agenceId)
+                // Les invitations expirées restent listées : sans cela on ne
+                // peut ni les renvoyer ni les annuler.
                 ->whereNull('accepted_at')
-                ->where('expires_at', '>', now())
                 ->latest()
                 ->get(),
         ]);
@@ -170,6 +171,13 @@ class EquipeController extends Controller
         $this->autoriserMembre($request, $membre);
 
         abort_if($membre->id === $request->user()->id, 403, 'Vous ne pouvez pas désactiver votre propre compte.');
+
+        if ($membre->statut_activation === StatutActivation::EnAttente) {
+            return redirect()->route('equipe.index')->with(
+                'erreur',
+                $membre->nom.' n’a pas encore activé son compte. Renvoyez ou annulez son invitation.'
+            );
+        }
 
         $membre->forceFill([
             'statut_activation' => $membre->estActif() ? StatutActivation::Expire : StatutActivation::Actif,

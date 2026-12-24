@@ -7,6 +7,7 @@ use App\Mail\ReinitialisationMotDePasseMail;
 use App\Models\User;
 use App\Support\ExpediteurMail;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -79,7 +80,7 @@ class MotDePasseController extends Controller
         $valide = $ligne
             && Hash::check($donnees['token'], $ligne->token)
             && $ligne->created_at
-            && now()->diffInMinutes($ligne->created_at) <= 60;
+            && Carbon::parse($ligne->created_at)->gte(now()->subMinutes(60));
 
         if (! $valide) {
             return back()->withErrors([
