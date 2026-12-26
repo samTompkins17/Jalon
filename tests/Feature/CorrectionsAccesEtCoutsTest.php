@@ -82,10 +82,11 @@ class CorrectionsAccesEtCoutsTest extends TestCase
         [$transitaire, $dossier] = $this->preparer();
         [, $autreDossier] = $this->preparer();
 
-        Conteneur::create(['dossier_id' => $dossier->id, 'numero' => 'TSTU1234567', 'type' => '40HC']);
-        Conteneur::create(['dossier_id' => $autreDossier->id, 'numero' => 'TSTU1234567', 'type' => '40HC']);
+        $numero = $this->numeroConteneur();
+        Conteneur::create(['dossier_id' => $dossier->id, 'numero' => $numero, 'type' => '40HC']);
+        Conteneur::create(['dossier_id' => $autreDossier->id, 'numero' => $numero, 'type' => '40HC']);
 
-        $this->assertDatabaseCount('conteneurs', 2);
+        $this->assertSame(2, Conteneur::whereIn('dossier_id', [$dossier->id, $autreDossier->id])->count());
     }
 
     public function test_un_transitaire_ne_peut_pas_ouvrir_le_conteneur_d_une_autre_agence(): void
@@ -94,7 +95,7 @@ class CorrectionsAccesEtCoutsTest extends TestCase
         [$autreTransitaire, $autreDossier] = $this->preparer();
         $conteneur = Conteneur::create([
             'dossier_id' => $autreDossier->id,
-            'numero' => 'TSTU7654321',
+            'numero' => $this->numeroConteneur(),
             'type' => '40HC',
         ]);
 
@@ -191,7 +192,7 @@ class CorrectionsAccesEtCoutsTest extends TestCase
             'date_arrivee' => today()->toDateString(),
         ])->assertSessionHasNoErrors();
 
-        $this->assertDatabaseCount('conteneurs', 2);
+        $this->assertSame(2, Conteneur::where('dossier_id', $dossier->id)->count());
         $this->assertDatabaseHas('conteneurs', ['dossier_id' => $dossier->id, 'numero' => $numeros[0], 'type' => '40HC']);
         $this->assertDatabaseHas('conteneurs', ['dossier_id' => $dossier->id, 'numero' => $numeros[1], 'type' => '40HC']);
 
@@ -199,7 +200,7 @@ class CorrectionsAccesEtCoutsTest extends TestCase
             'numeros' => $numeros[0],
             'type' => '40HC',
         ])->assertSessionHasErrors('numeros');
-        $this->assertDatabaseCount('conteneurs', 2);
+        $this->assertSame(2, Conteneur::where('dossier_id', $dossier->id)->count());
     }
 
     public function test_la_saisie_groupee_signale_les_doublons_et_formats_invalides_sans_creation_partielle(): void
@@ -212,7 +213,7 @@ class CorrectionsAccesEtCoutsTest extends TestCase
             'type' => '40HC',
         ])->assertSessionHasErrors('numeros');
 
-        $this->assertDatabaseCount('conteneurs', 0);
+        $this->assertSame(0, Conteneur::where('dossier_id', $dossier->id)->count());
     }
 
     public function test_la_surestarie_armateur_part_de_la_date_d_arrivee_et_suit_le_regime_et_la_ligne(): void
@@ -235,7 +236,7 @@ class CorrectionsAccesEtCoutsTest extends TestCase
         [, $dossier] = $this->preparer();
         $conteneur = Conteneur::create([
             'dossier_id' => $dossier->id,
-            'numero' => 'ABCU0000099',
+            'numero' => $this->numeroConteneur(),
             'type' => '40HC',
             'statut' => 'au_port',
             'fin_franchise' => today()->addDays(2),
@@ -243,7 +244,8 @@ class CorrectionsAccesEtCoutsTest extends TestCase
             'terminal' => 'Terminal fictif',
         ]);
 
-        $this->assertSame(2, (new AlerteService)->generer(false));
+        (new AlerteService)->generer(false);
+        $this->assertSame(2, Alerte::where('conteneur_id', $conteneur->id)->count());
         $this->assertDatabaseHas('alertes', [
             'conteneur_id' => $conteneur->id,
             'compteur' => 'armateur',
@@ -334,8 +336,9 @@ class CorrectionsAccesEtCoutsTest extends TestCase
         ]);
     }
 
-    private function numeroConteneur(int $sequence): string
+    private function numeroConteneur(?int $sequence = null): string
     {
+        $sequence ??= random_int(1, 999999);
         $numero = 'ABCU'.str_pad((string) $sequence, 6, '0', STR_PAD_LEFT);
         $somme = 0;
         for ($i = 0; $i < 10; $i++) {
