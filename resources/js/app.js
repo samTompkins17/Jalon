@@ -393,7 +393,6 @@ if (formulaireFacture) {
     const corps = formulaireFacture.querySelector('[data-lignes]');
     const gabarit = formulaireFacture.querySelector('template[data-gabarit-ligne]');
     const remise = formulaireFacture.querySelector('[name="remise"]');
-    const taux = formulaireFacture.querySelector('[name="tva_taux"]');
 
     const nombre = (valeur) => {
         const n = parseFloat(String(valeur ?? '').replace(',', '.').replace(/\s/g, ''));
@@ -404,12 +403,14 @@ if (formulaireFacture) {
 
     function recalculer() {
         let sousTotal = 0;
+        const lignes = [];
 
         corps.querySelectorAll('[data-ligne]').forEach((ligne) => {
             const quantite = nombre(ligne.querySelector('[name$="[quantite]"]')?.value);
             const prix = nombre(ligne.querySelector('[name$="[prix_unitaire]"]')?.value);
             const montant = Math.round(quantite * prix);
             sousTotal += montant;
+            lignes.push({ ligne, montant, taux: nombre(ligne.querySelector('[name$="[tva_taux]"]')?.value) });
 
             const affichage = ligne.querySelector('[data-montant]');
             if (affichage) {
@@ -417,8 +418,17 @@ if (formulaireFacture) {
             }
         });
 
-        const base = Math.max(0, sousTotal - Math.min(nombre(remise?.value), sousTotal));
-        const tva = Math.round(base * (nombre(taux?.value) / 100));
+        const remiseTotale = Math.min(nombre(remise?.value), sousTotal);
+        const base = Math.max(0, sousTotal - remiseTotale);
+        let remiseRestante = remiseTotale;
+        let tva = 0;
+        lignes.forEach(({ montant, taux }, index) => {
+            const partRemise = index === lignes.length - 1
+                ? remiseRestante
+                : Math.min(remiseRestante, sousTotal > 0 ? Math.round(remiseTotale * montant / sousTotal) : 0);
+            remiseRestante -= partRemise;
+            tva += Math.round(Math.max(0, montant - partRemise) * taux / 100);
+        });
 
         formulaireFacture.querySelectorAll('[data-sous-total]').forEach((el) => (el.textContent = formater(sousTotal)));
         formulaireFacture.querySelectorAll('[data-tva]').forEach((el) => (el.textContent = formater(tva)));
@@ -435,7 +445,7 @@ if (formulaireFacture) {
 
     corps?.addEventListener('input', recalculer);
     remise?.addEventListener('input', recalculer);
-    taux?.addEventListener('change', recalculer);
+    corps?.addEventListener('change', recalculer);
 
     formulaireFacture.addEventListener('click', (evenement) => {
         const ajouter = evenement.target.closest('[data-ajouter-ligne]');

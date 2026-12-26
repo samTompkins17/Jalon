@@ -47,6 +47,9 @@ class ParametreAgence extends Model
             'facture_delai_paiement' => 30,
             'facture_pied_page' => 'Merci de votre confiance. Règlement par virement ou Mobile Money.',
 
+            // Franchise de stationnement par terminal (jours gratuits, null = non configuré)
+            'franchise_terminaux' => ['PIA import' => 25],
+
             // Sécurité
             'securite_longueur_mot_de_passe' => 10,
             'securite_expiration_invitation' => 7,

@@ -59,6 +59,10 @@
                             <p class="text-[13px]">{{ $conteneur->fin_franchise?->translatedFormat('j M Y') ?? '—' }}</p>
                         </div>
                         <div>
+                            <p class="etiquette">Fin du stationnement terminal</p>
+                            <p class="text-[13px]">{{ $conteneur->fin_franchise_terminal?->translatedFormat('j M Y') ?? '—' }}</p>
+                        </div>
+                        <div>
                             <p class="etiquette">Sortie / restitution</p>
                             <p class="text-[13px]">
                                 {{ $conteneur->date_sortie?->translatedFormat('j M Y')
@@ -99,19 +103,25 @@
 </div>
 
 @if ($peutModifier)
-    <x-modale id="modale-conteneur" titre="Ajouter un conteneur" :sous-titre="'Dossier '.$dossier->reference">
+    <x-modale id="modale-conteneur" titre="Ajouter des conteneurs" :sous-titre="'Dossier '.$dossier->reference">
         <form method="POST" action="{{ route('dossiers.conteneurs.store', $dossier) }}">
             @csrf
 
             <div class="groupe-champs">
-                <x-champ nom="numero" label="Numéro du conteneur" placeholder="Ex. MSCU4521870" requis />
-                <x-champ nom="numero_plomb" label="Numéro de plomb" placeholder="Ex. PLB123456" />
+                <x-champ-zone nom="numeros" label="Numeros des conteneurs" placeholder="Un numero par ligne" requis />
+                @error('numeros')<p class="text-[12px]" style="color:var(--c-rose)">{{ $message }}</p>@enderror
                 <x-champ-select nom="type" label="Type" requis>
                     @foreach (['20DV', '40DV', '20HC', '40HC', '20RF', '40RF'] as $type)
                         <option value="{{ $type }}" @selected(old('type') === $type)>{{ $type }}</option>
                     @endforeach
                 </x-champ-select>
                 <x-champ nom="date_arrivee" label="Date d'arrivée" type="date" :valeur="today()->format('Y-m-d')" />
+                <x-champ-select nom="terminal" label="Terminal" placeholder="Aucun terminal">
+                    @foreach (($terminauxFranchise ?? []) as $terminal => $jours)
+                        <option value="{{ $terminal }}" @selected(old('terminal') === $terminal)>{{ $terminal }}{{ $jours === null ? ' (sans franchise configurée)' : ' ('.$jours.' jours gratuits)' }}</option>
+                    @endforeach
+                </x-champ-select>
+                <x-champ nom="date_debut_stationnement" label="Début du stationnement terminal" type="date" />
             </div>
 
             <p class="aide text-[12px] text-muted">
@@ -120,7 +130,7 @@
 
             <div class="modale-pied">
                 <x-bouton type="button" variante="contour" data-modale-fermer>Annuler</x-bouton>
-                <x-bouton type="submit">Enregistrer le conteneur</x-bouton>
+                <x-bouton type="submit">Enregistrer les conteneurs</x-bouton>
             </div>
         </form>
     </x-modale>

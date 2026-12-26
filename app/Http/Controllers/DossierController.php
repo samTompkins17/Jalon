@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\StatutConteneur;
+use App\Enums\CategorieCout;
 use App\Models\Client;
 use App\Models\Conteneur;
 use App\Models\Cout;
@@ -10,17 +11,20 @@ use App\Models\Document;
 use App\Models\Dossier;
 use App\Models\HistoriqueStatut;
 use App\Models\JalonConfig;
+use App\Models\ParametreAgence;
 use App\Models\Regime;
 use App\Models\User;
 use App\Services\FranchiseService;
 use App\Services\JournalService;
 use App\Services\ReferenceService;
 use App\Support\Format;
+use App\Support\NumeroConteneur;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class DossierController extends Controller
@@ -194,6 +198,7 @@ class DossierController extends Controller
             'documentsValides' => $documentsValides,
             'jalons' => JalonConfig::tous(),
             'jalonSuivant' => $dossier->jalon_suivant,
+            'terminauxFranchise' => ParametreAgence::valeur($dossier->agence_id, 'franchise_terminaux', ['PIA import' => 25]),
         ]);
     }
 
@@ -439,39 +444,78 @@ class DossierController extends Controller
         $this->autoriser($request, 'modifier_dossiers');
 
         $donnees = $request->validate([
-            'numero' => ['required', 'string', 'max:20', 'unique:conteneurs,numero'],
+            'numeros' => ['required', 'string', 'max:10000'],
             'type' => ['required', Rule::in(['20DV', '40DV', '20HC', '40HC', '20RF', '40RF'])],
             'date_arrivee' => ['nullable', 'date'],
-            'numero_plomb' => ['nullable', 'string', 'max:30'],
+            'terminal' => ['nullable', 'string', 'max:120'],
+            'date_debut_stationnement' => ['nullable', 'date'],
         ], [
-            'numero.required' => 'Renseignez le numéro du conteneur.',
-            'numero.unique' => 'Ce numéro de conteneur est déjà enregistré.',
+            'numeros.required' => 'Collez au moins un numero de conteneur.',
             'type.required' => 'Choisissez un type de conteneur.',
         ]);
 
-        $conteneur = Conteneur::create([
-            'dossier_id' => $dossier->id,
-            'numero' => mb_strtoupper(str_replace(' ', '', $donnees['numero'])),
-            'type' => $donnees['type'],
-            'taille' => str_starts_with($donnees['type'], '20') ? '20 pieds' : '40 pieds',
-            'statut' => StatutConteneur::AuPort,
-            'date_arrivee' => $donnees['date_arrivee'] ?? today(),
-            'ligne_maritime' => $dossier->ligne_maritime,
-            'numero_plomb' => $donnees['numero_plomb'] ?? null,
-        ]);
+        $numeros = collect(preg_split('/\r\n|\r|\n/', $donnees['numeros']))
+            ->map(fn (string $numero) => NumeroConteneur::normaliser($numero))
+            ->filter()->values();
+        $erreurs = [];
+        $vus = [];
+        foreach ($numeros as $index => $numero) {
+            $ligne = $index + 1;
+            if (strlen($numero) > 20 || ! NumeroConteneur::estValide($numero)) {
+                $erreurs[] = "Ligne {$ligne} : numero invalide ({$numero}).";
+                continue;
+            }
+            if (isset($vus[$numero]) || Conteneur::where('dossier_id', $dossier->id)->where('numero', $numero)->exists()) {
+                $erreurs[] = "Ligne {$ligne} : {$numero} apparait en double ou existe deja dans ce dossier.";
+                continue;
+            }
+            $vus[$numero] = true;
+        }
+        if ($numeros->isEmpty()) {
+            $erreurs[] = 'Collez au moins un numero de conteneur.';
+        }
+        if ($erreurs) {
+            throw ValidationException::withMessages(['numeros' => implode(' ', $erreurs)]);
+        }
 
-        app(FranchiseService::class)->appliquer($conteneur, $dossier->ligne_maritime);
+        $terminaux = ParametreAgence::valeur($dossier->agence_id, 'franchise_terminaux', ['PIA import' => 25]);
+        $terminal = $donnees['terminal'] ?? null;
+        $joursTerminal = is_array($terminaux) && $terminal !== null
+            ? ($terminaux[$terminal] ?? null)
+            : null;
+        $finTerminal = $joursTerminal !== null && ! empty($donnees['date_debut_stationnement'])
+            ? \Illuminate\Support\Carbon::parse($donnees['date_debut_stationnement'])->startOfDay()->addDays((int) $joursTerminal)
+            : null;
 
-        $conteneur->evenements()->create([
-            'type' => 'arrivee',
-            'libelle' => 'Arrivée au port',
-            'date_evenement' => $conteneur->date_arrivee ?? today(),
-            'description' => 'Conteneur enregistré sur le dossier '.$dossier->reference.'.',
-        ]);
+        DB::transaction(function () use ($numeros, $donnees, $dossier, $terminal, $joursTerminal, $finTerminal): void {
+            foreach ($numeros as $numero) {
+                $conteneur = Conteneur::create([
+                    'dossier_id' => $dossier->id,
+                    'numero' => $numero,
+                    'type' => $donnees['type'],
+                    'taille' => str_starts_with($donnees['type'], '20') ? '20 pieds' : '40 pieds',
+                    'statut' => StatutConteneur::AuPort,
+                    'date_arrivee' => $donnees['date_arrivee'] ?? today(),
+                    'ligne_maritime' => $dossier->ligne_maritime,
+                    'terminal' => $terminal,
+                    'date_debut_stationnement' => $donnees['date_debut_stationnement'] ?? null,
+                    'jours_gratuits_terminal' => $joursTerminal,
+                    'fin_franchise_terminal' => $finTerminal,
+                ]);
+
+                app(FranchiseService::class)->appliquer($conteneur, $dossier->ligne_maritime);
+                $conteneur->evenements()->create([
+                    'type' => 'arrivee',
+                    'libelle' => 'Arrivee au port',
+                    'date_evenement' => $conteneur->date_arrivee ?? today(),
+                    'description' => 'Conteneur enregistre sur le dossier '.$dossier->reference.'.',
+                ]);
+            }
+        });
 
         return redirect()
             ->route('dossiers.show', ['dossier' => $dossier, 'onglet' => 'conteneurs'])
-            ->with('succes', 'Conteneur '.$conteneur->numero_formate.' ajouté.');
+            ->with('succes', $numeros->count().' conteneur(s) ajoute(s).');
     }
 
     public function ajouterCout(Request $request, Dossier $dossier): RedirectResponse
@@ -481,7 +525,7 @@ class DossierController extends Controller
 
         $donnees = $request->validate([
             'libelle' => ['required', 'string', 'max:120'],
-            'categorie' => ['required', Rule::in(['transit', 'douane', 'manutention', 'transport', 'divers'])],
+            'categorie' => ['required', Rule::enum(CategorieCout::class)],
             'montant' => ['required', 'numeric', 'min:0', 'max:999999999'],
             'date' => ['required', 'date'],
             'fournisseur' => ['nullable', 'string', 'max:120'],

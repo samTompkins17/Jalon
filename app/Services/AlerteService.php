@@ -34,54 +34,64 @@ class AlerteService
         $conteneurs = Conteneur::query()
             ->with(['dossier.agence', 'dossier.client', 'dossier.transitaire'])
             ->where('statut', StatutConteneur::AuPort)
-            ->whereNotNull('fin_franchise')
+            ->where(fn ($query) => $query->whereNotNull('fin_franchise')->orWhereNotNull('fin_franchise_terminal'))
             ->get();
 
         foreach ($conteneurs as $conteneur) {
-            $echeance = EcheanceAlerte::depuisJoursRestants((int) $conteneur->jours_restants);
-
-            if (! $echeance) {
-                continue;
-            }
-
             $dossier = $conteneur->dossier;
-
             if (! $dossier) {
                 continue;
             }
 
-            // La clé unique (conteneur_id, echeance) garantit l'absence de doublon.
-            $alerte = Alerte::firstOrCreate(
-                [
-                    'conteneur_id' => $conteneur->id,
-                    'echeance' => $echeance->value,
-                ],
-                [
-                    'agence_id' => $dossier->agence_id,
-                    'dossier_id' => $dossier->id,
-                    'type' => 'franchise',
-                    'titre' => self::TITRES[$echeance->value],
-                    'description' => sprintf(
-                        'Fin de franchise le %s · Dossier %s · %s',
-                        $conteneur->fin_franchise?->translatedFormat('j M Y'),
-                        $dossier->reference,
-                        $dossier->client?->nom ?? 'Client'
-                    ),
-                    'cible' => 'Conteneur '.$conteneur->numero_formate,
-                    'gravite' => $echeance->gravite()->value,
-                    'lue' => false,
-                    'date_alerte' => today(),
-                    'statut_envoi' => 'en_attente',
-                ]
-            );
+            $compteurs = [
+                'armateur' => ['fin' => $conteneur->fin_franchise, 'libelle' => 'Surestarie armateur'],
+                'terminal' => ['fin' => $conteneur->fin_franchise_terminal, 'libelle' => 'Stationnement terminal'],
+            ];
 
-            if (! $alerte->wasRecentlyCreated) {
-                continue;
+            foreach ($compteurs as $typeCompteur => $configuration) {
+                $fin = $configuration['fin'];
+                if (! $fin) {
+                    continue;
+                }
+                $jours = (int) today()->diffInDays($fin, false);
+                $echeance = EcheanceAlerte::depuisJoursRestants($jours);
+                if (! $echeance) {
+                    continue;
+                }
+
+                $titre = $echeance->value === 'J0'
+                    ? $configuration['libelle'].($typeCompteur === 'armateur' ? ' dépassée' : ' dépassé')
+                    : $configuration['libelle'].' à '.$echeance->value;
+                $alerte = Alerte::firstOrCreate(
+                    [
+                        'conteneur_id' => $conteneur->id,
+                        'compteur' => $typeCompteur,
+                        'echeance' => $echeance->value,
+                    ],
+                    [
+                        'agence_id' => $dossier->agence_id,
+                        'dossier_id' => $dossier->id,
+                        'type' => 'franchise',
+                        'titre' => $titre,
+                        'description' => sprintf(
+                            'Échéance du %s · Dossier %s · %s',
+                            $fin->translatedFormat('j M Y'),
+                            $dossier->reference,
+                            $dossier->client?->nom ?? 'Client'
+                        ),
+                        'cible' => 'Conteneur '.$conteneur->numero_formate,
+                        'gravite' => $echeance->gravite()->value,
+                        'lue' => false,
+                        'date_alerte' => today(),
+                        'statut_envoi' => 'en_attente',
+                    ]
+                );
+
+                if ($alerte->wasRecentlyCreated) {
+                    $creees++;
+                    $this->notifier($alerte, $envoyerEmail);
+                }
             }
-
-            $creees++;
-
-            $this->notifier($alerte, $envoyerEmail);
         }
 
         return $creees;

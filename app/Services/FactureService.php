@@ -18,7 +18,21 @@ class FactureService
         $sousTotal = (float) $facture->lignes->sum('montant');
         $remise = min((float) $facture->remise, $sousTotal);
         $base = max(0, $sousTotal - $remise);
-        $tva = round($base * ((float) $facture->tva_taux / 100));
+        $tauxDistincts = $facture->lignes->pluck('tva_taux')->map(fn ($taux) => (float) $taux)->unique();
+        if ($tauxDistincts->count() <= 1) {
+            $taux = (float) ($tauxDistincts->first() ?? $facture->tva_taux);
+            $tva = round($base * ($taux / 100));
+        } else {
+            $tva = 0;
+            $remiseRestante = $remise;
+            foreach ($facture->lignes as $index => $ligne) {
+                $partRemise = $index === $facture->lignes->count() - 1
+                    ? $remiseRestante
+                    : min($remiseRestante, $sousTotal > 0 ? round($remise * $ligne->montant / $sousTotal) : 0);
+                $remiseRestante -= $partRemise;
+                $tva += round(max(0, $ligne->montant - $partRemise) * $ligne->tva_taux / 100);
+            }
+        }
         $total = $base + $tva;
 
         $paye = (float) $facture->paiements->sum('montant');

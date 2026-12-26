@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\CategorieCout;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -16,7 +17,7 @@ class Cout extends Model
 
     protected function casts(): array
     {
-        return ['montant' => 'float', 'date' => 'date'];
+        return ['montant' => 'float', 'date' => 'date', 'categorie' => CategorieCout::class];
     }
 
     public function dossier(): BelongsTo
@@ -31,13 +32,7 @@ class Cout extends Model
 
     public function getCategorieLabelAttribute(): string
     {
-        return match ($this->categorie) {
-            'transit' => 'Transit',
-            'douane' => 'Douane',
-            'manutention' => 'Manutention',
-            'transport' => 'Transport',
-            default => 'Divers',
-        };
+        return $this->categorie instanceof CategorieCout ? $this->categorie->libelle() : 'Divers';
     }
 
     public static function categories(): array
@@ -48,6 +43,8 @@ class Cout extends Model
             'manutention' => 'Manutention',
             'transport' => 'Transport',
             'divers' => 'Divers',
+            'caution' => 'Caution',
+            'debours' => 'Débours',
         ];
     }
 }

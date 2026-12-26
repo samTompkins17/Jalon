@@ -142,6 +142,7 @@
                     <th>Désignation</th>
                     <th class="droite">Qté</th>
                     <th class="droite">Prix unitaire</th>
+                    <th class="droite">TVA</th>
                     <th class="droite">Montant (FCFA)</th>
                 </tr>
             </thead>
@@ -151,6 +152,7 @@
                         <td>{{ $ligne->designation }}</td>
                         <td class="droite">{{ rtrim(rtrim(number_format((float) $ligne->quantite, 2, ',', ' '), '0'), ',') }}</td>
                         <td class="droite">{{ \App\Support\Format::nombre($ligne->prix_unitaire) }}</td>
+                        <td class="droite">{{ rtrim(rtrim(number_format((float) $ligne->tva_taux, 2, ',', ''), '0'), ',') }} %</td>
                         <td class="droite">{{ \App\Support\Format::nombre($ligne->montant) }}</td>
                     </tr>
                 @endforeach
@@ -165,7 +167,7 @@
             @endif
 
             @if ($mentionTva)
-                <div><span>TVA ({{ rtrim(rtrim(number_format((float) $facture->tva_taux, 2, ',', ''), '0'), ',') }} %)</span><span>{{ \App\Support\Format::nombre($facture->tva_montant) }} FCFA</span></div>
+                <div><span>TVA</span><span>{{ \App\Support\Format::nombre($facture->tva_montant) }} FCFA</span></div>
             @endif
             <div class="ttc"><span>Total TTC</span><span>{{ \App\Support\Format::nombre($facture->total) }} FCFA</span></div>
 

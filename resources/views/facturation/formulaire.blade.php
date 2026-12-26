@@ -42,12 +42,6 @@
                             <input type="text" value="{{ $numero }} (généré)" disabled>
                         </div>
 
-                        <x-champ-select nom="tva_taux" label="Taxe applicable">
-                            @foreach ([18 => 'TVA normale (18 %)', 0 => 'Exonérée (0 %)'] as $taux => $libelle)
-                                <option value="{{ $taux }}" @selected((string) old('tva_taux', (int) $tvaTaux) === (string) $taux)>{{ $libelle }}</option>
-                            @endforeach
-                        </x-champ-select>
-
                         <x-champ nom="date_facture" label="Date d'émission" type="date" requis :valeur="today()->format('Y-m-d')" />
 
                         <x-champ nom="date_echeance" label="Date d'échéance" type="date" requis :valeur="today()->addDays(15)->format('Y-m-d')" />
@@ -64,6 +58,7 @@
                                     <th scope="col" style="min-width:200px">Désignation</th>
                                     <th scope="col" style="width:90px">Qté</th>
                                     <th scope="col" style="width:150px">Prix unitaire</th>
+                                    <th scope="col" style="width:120px">TVA</th>
                                     <th scope="col" style="width:130px">Montant</th>
                                     <th scope="col" style="width:40px"></th>
                                 </tr>
@@ -85,6 +80,12 @@
                                             <input type="number" name="lignes[{{ $i }}][prix_unitaire]" value="{{ old('lignes.'.$i.'.prix_unitaire') }}"
                                                    min="0" step="1" placeholder="0" aria-label="Prix unitaire"
                                                    style="width:100%;height:36px;padding:0 10px;border:1px solid var(--c-line);border-radius:8px;background:var(--c-white);color:var(--c-ink)">
+                                        </td>
+                                        <td>
+                                            <select name="lignes[{{ $i }}][tva_taux]" aria-label="Taux de TVA" style="width:100%;height:36px;border:1px solid var(--c-line);border-radius:8px;background:var(--c-white);color:var(--c-ink)">
+                                                <option value="0" @selected((string) old('lignes.'.$i.'.tva_taux', $tvaTaux) === '0')>0 %</option>
+                                                @if ((float) $tvaTaux > 0)<option value="{{ $tvaTaux }}" @selected((string) old('lignes.'.$i.'.tva_taux', $tvaTaux) === (string) $tvaTaux)>{{ $tvaTaux }} %</option>@endif
+                                            </select>
                                         </td>
                                         <td><span data-montant style="font-weight:600">0</span></td>
                                         <td>
@@ -115,6 +116,12 @@
                             <td>
                                 <input type="number" name="lignes[0][prix_unitaire]" min="0" step="1" placeholder="0" aria-label="Prix unitaire"
                                        style="width:100%;height:36px;padding:0 10px;border:1px solid var(--c-line);border-radius:8px;background:var(--c-white);color:var(--c-ink)">
+                            </td>
+                            <td>
+                                <select name="lignes[0][tva_taux]" aria-label="Taux de TVA" style="width:100%;height:36px;border:1px solid var(--c-line);border-radius:8px;background:var(--c-white);color:var(--c-ink)">
+                                    <option value="0">0 %</option>
+                                    @if ((float) $tvaTaux > 0)<option value="{{ $tvaTaux }}" selected>{{ $tvaTaux }} %</option>@endif
+                                </select>
                             </td>
                             <td><span data-montant style="font-weight:600">0</span></td>
                             <td>

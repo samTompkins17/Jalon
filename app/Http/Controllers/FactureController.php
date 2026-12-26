@@ -125,13 +125,13 @@ class FactureController extends Controller
             'dossier_id' => ['required', 'exists:dossiers,id'],
             'date_facture' => ['required', 'date'],
             'date_echeance' => ['required', 'date', 'after_or_equal:date_facture'],
-            'tva_taux' => ['required', 'numeric', 'min:0', 'max:30'],
             'remise' => ['nullable', 'numeric', 'min:0'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'lignes' => ['required', 'array', 'min:1'],
             'lignes.*.designation' => ['required', 'string', 'max:150'],
             'lignes.*.quantite' => ['required', 'numeric', 'min:0.01'],
             'lignes.*.prix_unitaire' => ['required', 'numeric', 'min:0'],
+            'lignes.*.tva_taux' => ['required', Rule::in([0, (float) $request->user()->agence->tva_taux])],
             'brouillon' => ['nullable', 'boolean'],
         ], [
             'client_id.required' => 'Choisissez le client facturé.',
@@ -180,7 +180,7 @@ class FactureController extends Controller
                 'numero' => $references->facture($agence),
                 'date_facture' => $donnees['date_facture'],
                 'date_echeance' => $donnees['date_echeance'],
-                'tva_taux' => $donnees['tva_taux'],
+                'tva_taux' => (float) ($agence->tva_taux ?? 18),
                 'remise' => $donnees['remise'] ?? 0,
                 'sous_total' => 0,
                 'tva_montant' => 0,
@@ -196,6 +196,7 @@ class FactureController extends Controller
                     'quantite' => $ligne['quantite'],
                     'prix_unitaire' => $ligne['prix_unitaire'],
                     'montant' => round((float) $ligne['quantite'] * (float) $ligne['prix_unitaire']),
+                    'tva_taux' => (float) $ligne['tva_taux'],
                     'ordre' => $ordre,
                 ]);
             }

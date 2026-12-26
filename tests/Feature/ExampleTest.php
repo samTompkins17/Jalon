@@ -15,9 +15,9 @@ class ExampleTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk()
-            ->assertSee('Évitez les surestaries.')
-            ->assertSee('Demander une démo agence')
-            ->assertSee('Moins de surestaries, moins d’appels, plus de marge.')
+            ->assertSee('Chaque dossier')
+            ->assertSee('sur le même cap.')
+            ->assertSee('Voir Jalon pour mon agence')
             ->assertSee('Transitaire solo')
             ->assertSee('Agence de transit')
             ->assertDontSee('Pour vos clients')
