@@ -13,6 +13,7 @@ use App\Models\Facture;
 use App\Models\Regime;
 use App\Models\User;
 use App\Services\FactureService;
+use App\Support\NumeroConteneur;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -151,6 +152,35 @@ class CorrectionsAccesEtCoutsTest extends TestCase
         $this->assertSame(1962.0, $facture->fresh()->total);
     }
 
+    public function test_la_saisie_groupee_cree_plusieurs_conteneurs_du_meme_type(): void
+    {
+        [$transitaire, $dossier] = $this->preparer();
+        $numeros = [$this->numeroConteneur(1), $this->numeroConteneur(2)];
+
+        $this->actingAs($transitaire)->post(route('dossiers.conteneurs.store', $dossier), [
+            'numeros' => implode("\n", $numeros),
+            'type' => '40HC',
+            'date_arrivee' => today()->toDateString(),
+        ])->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('conteneurs', 2);
+        $this->assertDatabaseHas('conteneurs', ['dossier_id' => $dossier->id, 'numero' => $numeros[0], 'type' => '40HC']);
+        $this->assertDatabaseHas('conteneurs', ['dossier_id' => $dossier->id, 'numero' => $numeros[1], 'type' => '40HC']);
+    }
+
+    public function test_la_saisie_groupee_signale_les_doublons_et_formats_invalides_sans_creation_partielle(): void
+    {
+        [$transitaire, $dossier] = $this->preparer();
+        $numero = $this->numeroConteneur(3);
+
+        $this->actingAs($transitaire)->post(route('dossiers.conteneurs.store', $dossier), [
+            'numeros' => $numero."\nINVALIDE\n".$numero,
+            'type' => '40HC',
+        ])->assertSessionHasErrors('numeros');
+
+        $this->assertDatabaseCount('conteneurs', 0);
+    }
+
     /** @return array{0: User, 1: Dossier, 2: User} */
     private function preparer(): array
     {
@@ -194,5 +224,18 @@ class CorrectionsAccesEtCoutsTest extends TestCase
             'role' => $role,
             'statut_activation' => StatutActivation::Actif,
         ]);
+    }
+
+    private function numeroConteneur(int $sequence): string
+    {
+        $numero = 'ABCU'.str_pad((string) $sequence, 6, '0', STR_PAD_LEFT);
+        $somme = 0;
+        for ($i = 0; $i < 10; $i++) {
+            $c = $numero[$i];
+            $valeur = ctype_digit($c) ? (int) $c : (ord($c) - 55 + intdiv(ord($c) - 65, 10));
+            $somme += $valeur * (2 ** $i);
+        }
+
+        return $numero.(string) (($somme % 11) % 10);
     }
 }

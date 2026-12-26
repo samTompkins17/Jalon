@@ -17,10 +17,13 @@ use App\Services\FranchiseService;
 use App\Services\JournalService;
 use App\Services\ReferenceService;
 use App\Support\Format;
+use App\Support\NumeroConteneur;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class DossierController extends Controller
@@ -425,39 +428,63 @@ class DossierController extends Controller
         $this->autoriser($request, 'modifier_dossiers');
 
         $donnees = $request->validate([
-            'numero' => ['required', 'string', 'max:20', Rule::unique('conteneurs', 'numero')->where('dossier_id', $dossier->id)],
+            'numeros' => ['required', 'string', 'max:10000'],
             'type' => ['required', Rule::in(['20DV', '40DV', '20HC', '40HC', '20RF', '40RF'])],
             'date_arrivee' => ['nullable', 'date'],
-            'numero_plomb' => ['nullable', 'string', 'max:30'],
         ], [
-            'numero.required' => 'Renseignez le numéro du conteneur.',
-            'numero.unique' => 'Ce numéro de conteneur est déjà enregistré.',
+            'numeros.required' => 'Collez au moins un numero de conteneur.',
             'type.required' => 'Choisissez un type de conteneur.',
         ]);
 
-        $conteneur = Conteneur::create([
-            'dossier_id' => $dossier->id,
-            'numero' => mb_strtoupper(str_replace(' ', '', $donnees['numero'])),
-            'type' => $donnees['type'],
-            'taille' => str_starts_with($donnees['type'], '20') ? '20 pieds' : '40 pieds',
-            'statut' => StatutConteneur::AuPort,
-            'date_arrivee' => $donnees['date_arrivee'] ?? today(),
-            'ligne_maritime' => $dossier->ligne_maritime,
-            'numero_plomb' => $donnees['numero_plomb'] ?? null,
-        ]);
+        $numeros = collect(preg_split('/\r\n|\r|\n/', $donnees['numeros']))
+            ->map(fn (string $numero) => NumeroConteneur::normaliser($numero))
+            ->filter()->values();
+        $erreurs = [];
+        $vus = [];
+        foreach ($numeros as $index => $numero) {
+            $ligne = $index + 1;
+            if (strlen($numero) > 20 || ! NumeroConteneur::estValide($numero)) {
+                $erreurs[] = "Ligne {$ligne} : numero invalide ({$numero}).";
+                continue;
+            }
+            if (isset($vus[$numero]) || Conteneur::where('dossier_id', $dossier->id)->where('numero', $numero)->exists()) {
+                $erreurs[] = "Ligne {$ligne} : {$numero} apparait en double ou existe deja dans ce dossier.";
+                continue;
+            }
+            $vus[$numero] = true;
+        }
+        if ($numeros->isEmpty()) {
+            $erreurs[] = 'Collez au moins un numero de conteneur.';
+        }
+        if ($erreurs) {
+            throw ValidationException::withMessages(['numeros' => implode(' ', $erreurs)]);
+        }
 
-        app(FranchiseService::class)->appliquer($conteneur, $dossier->ligne_maritime);
+        DB::transaction(function () use ($numeros, $donnees, $dossier): void {
+            foreach ($numeros as $numero) {
+                $conteneur = Conteneur::create([
+                    'dossier_id' => $dossier->id,
+                    'numero' => $numero,
+                    'type' => $donnees['type'],
+                    'taille' => str_starts_with($donnees['type'], '20') ? '20 pieds' : '40 pieds',
+                    'statut' => StatutConteneur::AuPort,
+                    'date_arrivee' => $donnees['date_arrivee'] ?? today(),
+                    'ligne_maritime' => $dossier->ligne_maritime,
+                ]);
 
-        $conteneur->evenements()->create([
-            'type' => 'arrivee',
-            'libelle' => 'Arrivée au port',
-            'date_evenement' => $conteneur->date_arrivee ?? today(),
-            'description' => 'Conteneur enregistré sur le dossier '.$dossier->reference.'.',
-        ]);
+                app(FranchiseService::class)->appliquer($conteneur, $dossier->ligne_maritime);
+                $conteneur->evenements()->create([
+                    'type' => 'arrivee',
+                    'libelle' => 'Arrivee au port',
+                    'date_evenement' => $conteneur->date_arrivee ?? today(),
+                    'description' => 'Conteneur enregistre sur le dossier '.$dossier->reference.'.',
+                ]);
+            }
+        });
 
         return redirect()
             ->route('dossiers.show', ['dossier' => $dossier, 'onglet' => 'conteneurs'])
-            ->with('succes', 'Conteneur '.$conteneur->numero_formate.' ajouté.');
+            ->with('succes', $numeros->count().' conteneur(s) ajoute(s).');
     }
 
     public function ajouterCout(Request $request, Dossier $dossier): RedirectResponse

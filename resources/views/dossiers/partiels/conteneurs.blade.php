@@ -99,13 +99,13 @@
 </div>
 
 @if ($peutModifier)
-    <x-modale id="modale-conteneur" titre="Ajouter un conteneur" :sous-titre="'Dossier '.$dossier->reference">
+    <x-modale id="modale-conteneur" titre="Ajouter des conteneurs" :sous-titre="'Dossier '.$dossier->reference">
         <form method="POST" action="{{ route('dossiers.conteneurs.store', $dossier) }}">
             @csrf
 
             <div class="groupe-champs">
-                <x-champ nom="numero" label="Numéro du conteneur" placeholder="Ex. MSCU4521870" requis />
-                <x-champ nom="numero_plomb" label="Numéro de plomb" placeholder="Ex. PLB123456" />
+                <x-champ-zone nom="numeros" label="Numeros des conteneurs" placeholder="Un numero par ligne" requis />
+                @error('numeros')<p class="text-[12px]" style="color:var(--c-rose)">{{ $message }}</p>@enderror
                 <x-champ-select nom="type" label="Type" requis>
                     @foreach (['20DV', '40DV', '20HC', '40HC', '20RF', '40RF'] as $type)
                         <option value="{{ $type }}" @selected(old('type') === $type)>{{ $type }}</option>
@@ -120,7 +120,7 @@
 
             <div class="modale-pied">
                 <x-bouton type="button" variante="contour" data-modale-fermer>Annuler</x-bouton>
-                <x-bouton type="submit">Enregistrer le conteneur</x-bouton>
+                <x-bouton type="submit">Enregistrer les conteneurs</x-bouton>
             </div>
         </form>
     </x-modale>
