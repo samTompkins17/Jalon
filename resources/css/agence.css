@@ -204,6 +204,7 @@
     gap: 10px;
     flex-wrap: wrap;
     min-width: 0;
+    max-width: 100%;
 }
 
 .actions-page > * {
@@ -213,6 +214,8 @@
     position: relative;
     width: 256px;
     max-width: 100%;
+    min-width: 0;
+    flex: 0 1 256px;
 }
 
 .recherche input {
@@ -1281,12 +1284,18 @@ a.portail-carte:hover {
 }
 
 @media (max-width: 640px) {
+    .en-tete-page .actions-page {
+        width: 100%;
+        flex: 1 1 100%;
+    }
+
     .montant-ca {
         font-size: 40px;
     }
 
     .recherche {
         width: 100%;
+        flex: 1 1 100%;
     }
 
     .ligne-invitation {

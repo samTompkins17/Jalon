@@ -61,7 +61,7 @@
         </div>
 
         {{-- Coordonnées --}}
-        <x-carte titre="Coordonnées" sous-titre="Informations de facturation et contacts administratifs">
+        <x-carte :titre="$client->type === 'particulier' ? 'Coordonnées' : 'Contact principal'" sous-titre="Informations de facturation et coordonnées du client">
             <x-slot:actions>
                 @if (auth()->user()->permission('gerer_clients'))
                     <div class="flex flex-wrap items-center gap-3">
@@ -80,9 +80,14 @@
 
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
-                    <p class="etiquette">Contact</p>
-                    <p class="mt-1 text-[13.5px] font-medium">{{ $client->contact_nom ?? '—' }}</p>
-                    <p class="text-[12px] text-muted">{{ $client->fonction ?? 'Contact principal' }}</p>
+                    <p class="etiquette">{{ $client->type === 'particulier' ? 'Nom et prénom' : 'Contact' }}</p>
+                    <p class="mt-1 text-[13.5px] font-medium">{{ $client->type === 'particulier' ? $client->nom : ($client->contact_nom ?? '—') }}</p>
+                    @if ($client->type === 'entreprise')
+                        <p class="text-[12px] text-muted">{{ $client->fonction ?? 'Fonction non renseignée' }}</p>
+                        @if ($client->nif)
+                            <p class="text-[12px] text-muted">NIF : {{ $client->nif }}</p>
+                        @endif
+                    @endif
                 </div>
 
                 <div>

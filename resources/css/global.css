@@ -812,6 +812,13 @@ a.ligne-info:hover {
     color: var(--c-ink-2);
 }
 
+.champ-requis {
+    color: var(--c-brand);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0;
+}
+
 .champ input,
 .champ select,
 .champ textarea,
@@ -883,6 +890,10 @@ a.ligne-info:hover {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 0 18px;
+}
+
+[data-champs-entreprise][hidden] {
+    display: none;
 }
 
 .case {

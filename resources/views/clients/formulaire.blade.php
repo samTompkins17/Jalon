@@ -2,6 +2,8 @@
 
 @php
     $creation = $mode === 'creation';
+    $typeClient = old('type', $client->type ?? 'entreprise');
+    $whatsappIdentique = old('whatsapp_identique', filled($client->telephone) && $client->telephone === $client->whatsapp);
 @endphp
 
 @section('titre-onglet', $creation ? 'Nouveau client' : 'Modifier '.$client->nom)
@@ -17,34 +19,72 @@
 @endsection
 
 @section('contenu')
-    <form method="POST" action="{{ $creation ? route('clients.store') : route('clients.update', $client) }}">
+    <form
+        method="POST"
+        action="{{ $creation ? route('clients.store') : route('clients.update', $client) }}"
+        data-formulaire-client
+        data-type-enregistre="{{ $creation ? 'nouveau' : $client->type }}"
+        data-label-entreprise="Raison sociale"
+        data-label-particulier="Nom et prénom"
+        data-titre-entreprise="Contact principal"
+        data-titre-particulier="Coordonnées"
+    >
         @csrf
         @if (! $creation)
             @method('PUT')
         @endif
 
         <div class="grid gap-5" style="max-width:980px">
+            <p class="text-[12px] text-muted">Les champs marqués <span class="champ-requis">*</span> sont obligatoires. Renseignez au moins un téléphone ou une adresse e-mail.</p>
+
             <x-carte titre="Fiche client">
                 <div class="groupe-champs">
-                    <x-champ-select nom="type" label="Type de client" requis>
+                    <x-champ-select nom="type" label="Type de client" requis data-type-client>
                         @foreach (['entreprise' => 'Entreprise', 'particulier' => 'Particulier'] as $valeur => $libelle)
-                            <option value="{{ $valeur }}" @selected(old('type', $client->type) === $valeur)>{{ $libelle }}</option>
+                            <option value="{{ $valeur }}" @selected($typeClient === $valeur)>{{ $libelle }}</option>
                         @endforeach
                     </x-champ-select>
 
-                    <x-champ nom="nom" label="Nom ou raison sociale" placeholder="Ex. Société Adjo Import SARL" requis :valeur="$client->nom" />
+                    <x-champ
+                        nom="nom"
+                        :label="$typeClient === 'particulier' ? 'Nom et prénom' : 'Raison sociale'"
+                        :placeholder="$typeClient === 'particulier' ? 'Ex. Afi Mensah' : 'Ex. Société de transit'"
+                        requis
+                        :valeur="$client->nom"
+                    />
                     <x-champ nom="ville" label="Ville" placeholder="Lomé" :valeur="$client->ville" />
-                    <x-champ nom="adresse" label="Adresse" placeholder="Zone Industrielle Portuaire, Boulevard du Mono" :valeur="$client->adresse" style="grid-column:1/-1" />
+                    <x-champ nom="adresse" label="Adresse" placeholder="Zone portuaire, boulevard principal" :valeur="$client->adresse" style="grid-column:1/-1" />
                 </div>
             </x-carte>
 
-            <x-carte titre="Contact principal" sous-titre="Facultatif : ajoutez les coordonnées utiles à votre équipe.">
-                <div class="groupe-champs">
-                    <x-champ nom="contact_nom" label="Nom du contact" placeholder="Ex. Adjo Mensah" :valeur="$client->contact_nom" />
-                    <x-champ nom="fonction" label="Fonction" placeholder="Ex. Responsable achats" :valeur="$client->fonction" />
-                    <x-champ nom="telephone" label="Téléphone" placeholder="+228 90 00 00 00" :valeur="$client->telephone" />
-                    <x-champ nom="whatsapp" label="WhatsApp (avec indicatif pays)" placeholder="+228 90 00 00 00" :valeur="$client->whatsapp" />
-                    <x-champ nom="email" label="E-mail de contact" type="email" placeholder="contact@entreprise.tg" :valeur="$client->email" />
+            <x-carte>
+                <div class="carte-entete">
+                    <div>
+                        <h2 class="carte-titre" data-titre-coordonnees>
+                            {{ $typeClient === 'particulier' ? 'Coordonnées' : 'Contact principal' }}
+                        </h2>
+                        <p class="carte-sous-titre" data-aide-coordonnees>
+                            {{ $typeClient === 'particulier' ? 'Téléphone ou e-mail requis.' : 'Contact, téléphone ou e-mail de l’entreprise.' }}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mt-5 grid gap-4">
+                    <div class="groupe-champs" data-champs-entreprise @if ($typeClient !== 'entreprise') hidden @endif>
+                        <x-champ nom="contact_nom" label="Nom du contact" placeholder="Nom et prénom du contact" :valeur="$client->contact_nom" />
+                        <x-champ nom="fonction" label="Fonction" placeholder="Ex. Responsable achats" :valeur="$client->fonction" />
+                        <x-champ nom="nif" label="NIF" placeholder="Numéro d’identification fiscale" :valeur="$client->nif" />
+                    </div>
+
+                    <div class="groupe-champs">
+                        <x-champ nom="telephone" label="Téléphone" type="tel" placeholder="+228 90 00 00 00" :valeur="$client->telephone" />
+                        <x-champ nom="whatsapp" label="WhatsApp" type="tel" placeholder="+228 90 00 00 00" :valeur="$client->whatsapp" data-whatsapp />
+                        <label class="case gap-2 self-center text-[12px] text-muted" style="padding: 0 0 18px">
+                            <input type="checkbox" name="whatsapp_identique" value="1" @checked($whatsappIdentique) data-whatsapp-identique>
+                            <span>WhatsApp identique au téléphone</span>
+                        </label>
+                        <x-champ nom="email" label="E-mail" type="email" placeholder="contact@entreprise.example" :valeur="$client->email" />
+                    </div>
                 </div>
             </x-carte>
 
@@ -67,4 +107,72 @@
             </div>
         </div>
     </form>
+
+    <script>
+        (() => {
+            const formulaire = document.querySelector('[data-formulaire-client]');
+            if (!formulaire) return;
+
+            const type = formulaire.querySelector('[data-type-client]');
+            const champsEntreprise = formulaire.querySelector('[data-champs-entreprise]');
+            const titreCoordonnees = formulaire.querySelector('[data-titre-coordonnees]');
+            const aideCoordonnees = formulaire.querySelector('[data-aide-coordonnees]');
+            const libelleNom = formulaire.querySelector('[for="nom"] .champ-label');
+            const telephone = formulaire.querySelector('[name="telephone"]');
+            const whatsapp = formulaire.querySelector('[data-whatsapp]');
+            const whatsappIdentique = formulaire.querySelector('[data-whatsapp-identique]');
+            const champsAeffacer = ['contact_nom', 'fonction', 'nif'];
+            let typePrecedent = type.value;
+
+            const afficherType = () => {
+                const entreprise = type.value === 'entreprise';
+                champsEntreprise.hidden = !entreprise;
+                titreCoordonnees.textContent = entreprise
+                    ? formulaire.dataset.titreEntreprise
+                    : formulaire.dataset.titreParticulier;
+                aideCoordonnees.textContent = entreprise
+                    ? 'Contact, téléphone ou e-mail de l’entreprise.'
+                    : 'Téléphone ou e-mail requis.';
+
+                const libelle = entreprise
+                    ? formulaire.dataset.labelEntreprise
+                    : formulaire.dataset.labelParticulier;
+                const premierNoeud = libelleNom.firstChild;
+                if (premierNoeud && premierNoeud.nodeType === Node.TEXT_NODE) {
+                    premierNoeud.nodeValue = `${libelle} `;
+                }
+            };
+
+            type.addEventListener('change', () => {
+                const devientParticulier = type.value === 'particulier';
+                const vientEntreprise = typePrecedent === 'entreprise';
+
+                if (devientParticulier && vientEntreprise && formulaire.dataset.typeEnregistre === 'entreprise') {
+                    const confirmer = window.confirm('Passer en particulier effacera le contact principal, la fonction et le NIF de cette fiche. Continuer ?');
+                    if (!confirmer) {
+                        type.value = typePrecedent;
+                        return;
+                    }
+
+                    champsAeffacer.forEach((nom) => {
+                        const champ = formulaire.querySelector(`[name="${nom}"]`);
+                        if (champ) champ.value = '';
+                    });
+                }
+
+                typePrecedent = type.value;
+                afficherType();
+            });
+
+            const synchroniserWhatsApp = () => {
+                whatsapp.readOnly = whatsappIdentique.checked;
+                if (whatsappIdentique.checked) whatsapp.value = telephone.value;
+            };
+
+            whatsappIdentique.addEventListener('change', synchroniserWhatsApp);
+            telephone.addEventListener('input', synchroniserWhatsApp);
+            afficherType();
+            synchroniserWhatsApp();
+        })();
+    </script>
 @endsection

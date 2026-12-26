@@ -38,7 +38,7 @@
                                     </a>
                                 </td>
                                 <td class="cellule-compacte">{{ ucfirst($client->type) }}</td>
-                                <td class="cellule-compacte">{{ $client->contact_nom ?? '—' }}</td>
+                                <td class="cellule-compacte">{{ $client->contact_nom ?? ($client->type === 'particulier' ? $client->nom : '—') }}</td>
                                 <td class="cellule-droite">{{ $client->dossiers_count }}</td>
                             </tr>
                         @empty
@@ -108,7 +108,7 @@
                 <div class="mt-2">
                     <div class="ligne-info">
                         <span class="cle">Contact principal</span>
-                        <span class="valeur">{{ $selection->contact_nom ?? '—' }}</span>
+                        <span class="valeur">{{ $selection->contact_nom ?? ($selection->type === 'particulier' ? $selection->nom : '—') }}</span>
                     </div>
                     <div class="ligne-info">
                         <span class="cle">Téléphone</span>

@@ -212,8 +212,20 @@ class ClientController extends Controller
             $request->merge(['email' => mb_strtolower(trim($email))]);
         }
 
+        foreach (['telephone', 'whatsapp'] as $champ) {
+            $valeur = $request->input($champ);
+            if (is_string($valeur)) {
+                $request->merge([$champ => trim($valeur)]);
+            }
+        }
+
+        if ($request->boolean('whatsapp_identique')) {
+            $request->merge(['whatsapp' => $request->input('telephone')]);
+        }
+
         $emailRules = [
             Rule::requiredIf($request->routeIs('clients.store') && $request->boolean('inviter')),
+            'required_without:telephone',
             'nullable',
             'email',
             'max:150',
@@ -226,27 +238,46 @@ class ClientController extends Controller
         $regles = [
             'type' => ['required', Rule::in(['entreprise', 'particulier'])],
             'nom' => ['required', 'string', 'max:150'],
-            'contact_nom' => ['nullable', 'string', 'max:120'],
-            'fonction' => ['nullable', 'string', 'max:100'],
-            'telephone' => ['nullable', 'string', 'max:40'],
+            'telephone' => ['required_without:email', 'nullable', 'string', 'max:40'],
             'whatsapp' => ['nullable', 'string', 'max:40'],
             'email' => $emailRules,
+            'whatsapp_identique' => ['nullable', 'boolean'],
             'ville' => ['nullable', 'string', 'max:80'],
             'adresse' => ['nullable', 'string', 'max:180'],
             'notes' => ['nullable', 'string', 'max:2000'],
         ];
 
+        if ($request->input('type') === 'entreprise') {
+            $regles += [
+                'contact_nom' => ['nullable', 'string', 'max:120'],
+                'fonction' => ['nullable', 'string', 'max:100'],
+                'nif' => ['nullable', 'string', 'max:40'],
+            ];
+        }
+
         if ($request->routeIs('clients.store')) {
             $regles['inviter'] = ['nullable', 'boolean'];
         }
 
-        return $request->validate($regles, [
+        $donnees = $request->validate($regles, [
             'type.required' => 'Choisissez le type de client.',
             'nom.required' => 'Renseignez le nom ou la raison sociale.',
             'email.required' => 'Renseignez un e-mail pour envoyer l’invitation au portail.',
+            'email.required_without' => 'Renseignez au moins un téléphone ou une adresse e-mail.',
+            'telephone.required_without' => 'Renseignez au moins un téléphone ou une adresse e-mail.',
             'email.email' => 'Cette adresse e-mail n\'est pas valide.',
             'email.unique' => 'Cette adresse e-mail est déjà utilisée par un compte Jalon.',
         ]);
+
+        unset($donnees['whatsapp_identique']);
+
+        if ($donnees['type'] === 'particulier') {
+            $donnees['contact_nom'] = null;
+            $donnees['fonction'] = null;
+            $donnees['nif'] = null;
+        }
+
+        return $donnees;
     }
 
     /** Envoie (ou rejoue) l'invitation ; renvoie faux si aucun e-mail n'est parti. */

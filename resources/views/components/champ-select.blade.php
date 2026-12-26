@@ -13,7 +13,7 @@
 
 <label @class(['champ', 'champ--erreur' => (bool) $erreur]) for="{{ $nom }}">
     @if ($label)
-        <span class="champ-label">{{ $label }}</span>
+        <span class="champ-label">{{ $label }} @if ($requis)<span class="champ-requis" aria-hidden="true">*</span>@endif</span>
     @endif
 
     <select id="{{ $nom }}" name="{{ $nom }}" @if ($requis) required @endif {{ $attributes }}>

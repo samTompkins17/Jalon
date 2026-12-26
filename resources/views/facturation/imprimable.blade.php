@@ -115,6 +115,7 @@
                 <h2>Facturé à</h2>
                 <p>
                     <strong>{{ $facture->client?->nom }}</strong><br>
+                    @if ($facture->client?->type === 'entreprise' && $facture->client?->nif) NIF : {{ $facture->client->nif }}<br> @endif
                     @if ($facture->client?->contact_nom) {{ $facture->client->contact_nom }}<br> @endif
                     @if ($facture->client?->adresse) {{ $facture->client->adresse }}<br> @endif
                     {{ $facture->client?->ville }} @if ($facture->client?->pays) ({{ $facture->client->pays }}) @endif
