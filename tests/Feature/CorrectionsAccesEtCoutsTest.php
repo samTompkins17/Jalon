@@ -9,8 +9,10 @@ use App\Models\Client;
 use App\Models\Conteneur;
 use App\Models\Document;
 use App\Models\Dossier;
+use App\Models\Facture;
 use App\Models\Regime;
 use App\Models\User;
+use App\Services\FactureService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -100,7 +102,7 @@ class CorrectionsAccesEtCoutsTest extends TestCase
         [$transitaire, $dossier] = $this->preparer();
         $dossier->factures()->create([
             'agence_id' => $dossier->agence_id,
-            'reference' => 'FAC-TEST-'.Str::upper(Str::random(5)),
+            'numero' => 'FAC-TEST-'.Str::upper(Str::random(5)),
             'date_facture' => today(),
             'sous_total' => 100000,
             'tva_taux' => 0,
@@ -118,6 +120,35 @@ class CorrectionsAccesEtCoutsTest extends TestCase
         }
 
         $this->assertSame(88000.0, $dossier->fresh()->marge_reelle);
+    }
+
+    public function test_une_facture_calcule_la_tva_sur_chaque_ligne_et_garde_le_calcul_historique_uniforme(): void
+    {
+        [$transitaire, $dossier] = $this->preparer();
+        $facture = Facture::create([
+            'agence_id' => $dossier->agence_id,
+            'client_id' => $dossier->client_id,
+            'dossier_id' => $dossier->id,
+            'numero' => 'FAC-'.Str::upper(Str::random(8)),
+            'date_facture' => today(),
+            'date_echeance' => today()->addDays(20),
+            'tva_taux' => 18,
+            'remise' => 200,
+            'total' => 0,
+            'sous_total' => 0,
+            'tva_montant' => 0,
+            'statut' => 'impayee',
+            'emise_par' => $transitaire->id,
+        ]);
+        $facture->lignes()->createMany([
+            ['designation' => 'Prestation taxable', 'quantite' => 1, 'prix_unitaire' => 1000, 'montant' => 1000, 'tva_taux' => 18],
+            ['designation' => 'Débours exonéré', 'quantite' => 1, 'prix_unitaire' => 1000, 'montant' => 1000, 'tva_taux' => 0],
+        ]);
+
+        (new FactureService)->recalculer($facture);
+
+        $this->assertSame(162.0, $facture->fresh()->tva_montant);
+        $this->assertSame(1962.0, $facture->fresh()->total);
     }
 
     /** @return array{0: User, 1: Dossier, 2: User} */
