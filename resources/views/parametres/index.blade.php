@@ -85,6 +85,13 @@
                             <x-champ nom="dossier_annee" label="Année de numérotation" type="number" min="2020" max="2100" requis :valeur="$agence->dossier_annee" />
                         </div>
 
+                        <label class="champ mt-4">
+                            <span class="champ-label">Jours gratuits par terminal</span>
+                            <textarea name="franchise_terminaux_lignes" rows="4" class="champ-saisie" placeholder="PIA import | 25&#10;Togo Terminal |">{{ old('franchise_terminaux_lignes', collect($franchiseTerminaux ?? [])->map(fn ($jours, $terminal) => $terminal.' | '.($jours ?? ''))->implode("\n")) }}</textarea>
+                            <span class="aide">Une ligne par terminal : nom, barre verticale, jours gratuits. Laissez les jours vides pour désactiver le calcul. PIA import : 25 jours.</span>
+                            @error('franchise_terminaux_lignes')<span class="aide" style="color:var(--c-rose)">{{ $message }}</span>@enderror
+                        </label>
+
                         <p class="aide mt-3 text-[12px] text-muted">
                             Prochain dossier : <strong>{{ $apercuDossier }}</strong>.
                             La franchise s'applique aux conteneurs au port : J-2, J-1 puis J0.

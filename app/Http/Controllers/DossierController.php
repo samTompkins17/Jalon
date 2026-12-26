@@ -11,6 +11,7 @@ use App\Models\Document;
 use App\Models\Dossier;
 use App\Models\HistoriqueStatut;
 use App\Models\JalonConfig;
+use App\Models\ParametreAgence;
 use App\Models\Regime;
 use App\Models\User;
 use App\Services\FranchiseService;
@@ -197,6 +198,7 @@ class DossierController extends Controller
             'documentsValides' => $documentsValides,
             'jalons' => JalonConfig::tous(),
             'jalonSuivant' => $dossier->jalon_suivant,
+            'terminauxFranchise' => ParametreAgence::valeur($dossier->agence_id, 'franchise_terminaux', ['PIA import' => 25]),
         ]);
     }
 
@@ -431,6 +433,8 @@ class DossierController extends Controller
             'numeros' => ['required', 'string', 'max:10000'],
             'type' => ['required', Rule::in(['20DV', '40DV', '20HC', '40HC', '20RF', '40RF'])],
             'date_arrivee' => ['nullable', 'date'],
+            'terminal' => ['nullable', 'string', 'max:120'],
+            'date_debut_stationnement' => ['nullable', 'date'],
         ], [
             'numeros.required' => 'Collez au moins un numero de conteneur.',
             'type.required' => 'Choisissez un type de conteneur.',
@@ -460,7 +464,16 @@ class DossierController extends Controller
             throw ValidationException::withMessages(['numeros' => implode(' ', $erreurs)]);
         }
 
-        DB::transaction(function () use ($numeros, $donnees, $dossier): void {
+        $terminaux = ParametreAgence::valeur($dossier->agence_id, 'franchise_terminaux', ['PIA import' => 25]);
+        $terminal = $donnees['terminal'] ?? null;
+        $joursTerminal = is_array($terminaux) && $terminal !== null
+            ? ($terminaux[$terminal] ?? null)
+            : null;
+        $finTerminal = $joursTerminal !== null && ! empty($donnees['date_debut_stationnement'])
+            ? \Illuminate\Support\Carbon::parse($donnees['date_debut_stationnement'])->startOfDay()->addDays((int) $joursTerminal)
+            : null;
+
+        DB::transaction(function () use ($numeros, $donnees, $dossier, $terminal, $joursTerminal, $finTerminal): void {
             foreach ($numeros as $numero) {
                 $conteneur = Conteneur::create([
                     'dossier_id' => $dossier->id,
@@ -470,6 +483,10 @@ class DossierController extends Controller
                     'statut' => StatutConteneur::AuPort,
                     'date_arrivee' => $donnees['date_arrivee'] ?? today(),
                     'ligne_maritime' => $dossier->ligne_maritime,
+                    'terminal' => $terminal,
+                    'date_debut_stationnement' => $donnees['date_debut_stationnement'] ?? null,
+                    'jours_gratuits_terminal' => $joursTerminal,
+                    'fin_franchise_terminal' => $finTerminal,
                 ]);
 
                 app(FranchiseService::class)->appliquer($conteneur, $dossier->ligne_maritime);

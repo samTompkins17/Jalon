@@ -5,14 +5,19 @@ namespace Tests\Feature;
 use App\Enums\RoleUtilisateur;
 use App\Enums\StatutActivation;
 use App\Models\Agence;
+use App\Models\Alerte;
 use App\Models\Client;
 use App\Models\Conteneur;
 use App\Models\Document;
 use App\Models\Dossier;
 use App\Models\Facture;
 use App\Models\Regime;
+use App\Models\RegimeFranchise;
+use App\Models\ParametreAgence;
 use App\Models\User;
 use App\Services\FactureService;
+use App\Services\AlerteService;
+use App\Services\FranchiseService;
 use App\Support\NumeroConteneur;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Str;
@@ -103,8 +108,10 @@ class CorrectionsAccesEtCoutsTest extends TestCase
         [$transitaire, $dossier] = $this->preparer();
         $dossier->factures()->create([
             'agence_id' => $dossier->agence_id,
+            'client_id' => $dossier->client_id,
             'numero' => 'FAC-TEST-'.Str::upper(Str::random(5)),
             'date_facture' => today(),
+            'date_echeance' => today()->addDays(15),
             'sous_total' => 100000,
             'tva_taux' => 0,
             'tva_montant' => 0,
@@ -150,6 +157,27 @@ class CorrectionsAccesEtCoutsTest extends TestCase
 
         $this->assertSame(162.0, $facture->fresh()->tva_montant);
         $this->assertSame(1962.0, $facture->fresh()->total);
+
+        $legacy = Facture::create([
+            'agence_id' => $dossier->agence_id,
+            'client_id' => $dossier->client_id,
+            'dossier_id' => $dossier->id,
+            'numero' => 'FAC-'.Str::upper(Str::random(8)),
+            'date_facture' => today(),
+            'date_echeance' => today()->addDays(20),
+            'tva_taux' => 18,
+            'remise' => 1,
+            'total' => 0,
+            'sous_total' => 0,
+            'tva_montant' => 0,
+            'statut' => 'impayee',
+            'emise_par' => $transitaire->id,
+        ]);
+        $legacy->lignes()->createMany(array_fill(0, 3, [
+            'designation' => 'Ligne existante', 'quantite' => 1, 'prix_unitaire' => 101, 'montant' => 101, 'tva_taux' => 18,
+        ]));
+        (new FactureService)->recalculer($legacy);
+        $this->assertSame(356.0, $legacy->fresh()->total);
     }
 
     public function test_la_saisie_groupee_cree_plusieurs_conteneurs_du_meme_type(): void
@@ -166,6 +194,12 @@ class CorrectionsAccesEtCoutsTest extends TestCase
         $this->assertDatabaseCount('conteneurs', 2);
         $this->assertDatabaseHas('conteneurs', ['dossier_id' => $dossier->id, 'numero' => $numeros[0], 'type' => '40HC']);
         $this->assertDatabaseHas('conteneurs', ['dossier_id' => $dossier->id, 'numero' => $numeros[1], 'type' => '40HC']);
+
+        $this->actingAs($transitaire)->post(route('dossiers.conteneurs.store', $dossier), [
+            'numeros' => $numeros[0],
+            'type' => '40HC',
+        ])->assertSessionHasErrors('numeros');
+        $this->assertDatabaseCount('conteneurs', 2);
     }
 
     public function test_la_saisie_groupee_signale_les_doublons_et_formats_invalides_sans_creation_partielle(): void
@@ -179,6 +213,80 @@ class CorrectionsAccesEtCoutsTest extends TestCase
         ])->assertSessionHasErrors('numeros');
 
         $this->assertDatabaseCount('conteneurs', 0);
+    }
+
+    public function test_la_surestarie_armateur_part_de_la_date_d_arrivee_et_suit_le_regime_et_la_ligne(): void
+    {
+        [, $dossier] = $this->preparer();
+        $dossier->update(['ligne_maritime' => 'Ligne fictive A']);
+        RegimeFranchise::create([
+            'regime_id' => $dossier->regime_id,
+            'ligne_maritime' => 'Ligne fictive A',
+            'jours' => 12,
+        ]);
+
+        $fin = (new FranchiseService)->finFranchise($dossier->fresh(), today()->subDays(4), 'Ligne fictive A');
+
+        $this->assertSame(today()->addDays(8)->toDateString(), $fin->toDateString());
+    }
+
+    public function test_les_alertes_distinguent_le_compteur_armateur_du_stationnement_terminal(): void
+    {
+        [, $dossier] = $this->preparer();
+        $conteneur = Conteneur::create([
+            'dossier_id' => $dossier->id,
+            'numero' => 'ABCU0000099',
+            'type' => '40HC',
+            'statut' => 'au_port',
+            'fin_franchise' => today()->addDays(2),
+            'fin_franchise_terminal' => today()->addDays(2),
+            'terminal' => 'Terminal fictif',
+        ]);
+
+        $this->assertSame(2, (new AlerteService)->generer(false));
+        $this->assertDatabaseHas('alertes', [
+            'conteneur_id' => $conteneur->id,
+            'compteur' => 'armateur',
+            'echeance' => 'J-2',
+            'titre' => 'Surestarie armateur à J-2',
+        ]);
+        $this->assertDatabaseHas('alertes', [
+            'conteneur_id' => $conteneur->id,
+            'compteur' => 'terminal',
+            'echeance' => 'J-2',
+            'titre' => 'Stationnement terminal à J-2',
+        ]);
+    }
+
+    public function test_le_stationnement_terminal_est_calcule_seulement_avec_un_nombre_de_jours_configure(): void
+    {
+        [$transitaire, $dossier] = $this->preparer();
+        $this->assertSame(['PIA import' => 25], ParametreAgence::valeur($dossier->agence_id, 'franchise_terminaux'));
+        ParametreAgence::create([
+            'agence_id' => $dossier->agence_id,
+            'cle' => 'franchise_terminaux',
+            'valeur' => ['Terminal fictif' => 25, 'Terminal sans délai' => null],
+            'groupe' => 'transit',
+        ]);
+
+        foreach ([[$this->numeroConteneur(5), 'Terminal fictif'], [$this->numeroConteneur(6), 'Terminal sans délai']] as [$numero, $terminal]) {
+            $this->actingAs($transitaire)->post(route('dossiers.conteneurs.store', $dossier), [
+                'numeros' => $numero,
+                'type' => '40HC',
+                'terminal' => $terminal,
+                'date_debut_stationnement' => today()->toDateString(),
+            ])->assertSessionHasNoErrors();
+        }
+
+        $avecFranchise = Conteneur::where('dossier_id', $dossier->id)->where('terminal', 'Terminal fictif')->firstOrFail();
+        $this->assertSame(25, $avecFranchise->jours_gratuits_terminal);
+        $this->assertSame(today()->addDays(25)->toDateString(), $avecFranchise->fin_franchise_terminal->toDateString());
+        $this->assertDatabaseHas('conteneurs', [
+            'dossier_id' => $dossier->id,
+            'terminal' => 'Terminal sans délai',
+            'jours_gratuits_terminal' => null,
+            'fin_franchise_terminal' => null,
+        ]);
     }
 
     /** @return array{0: User, 1: Dossier, 2: User} */
@@ -232,7 +340,8 @@ class CorrectionsAccesEtCoutsTest extends TestCase
         $somme = 0;
         for ($i = 0; $i < 10; $i++) {
             $c = $numero[$i];
-            $valeur = ctype_digit($c) ? (int) $c : (ord($c) - 55 + intdiv(ord($c) - 65, 10));
+            $ordinal = ord($c) - ord('A') + 10;
+            $valeur = ctype_digit($c) ? (int) $c : $ordinal + intdiv($ordinal - 1, 10);
             $somme += $valeur * (2 ** $i);
         }
 

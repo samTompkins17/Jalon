@@ -47,6 +47,7 @@ class ParametresController extends Controller
             'sections' => self::SECTIONS,
             'agence' => $agence,
             'parametres' => $parametres,
+            'franchiseTerminaux' => ParametreAgence::valeur($agence->id, 'franchise_terminaux'),
             'jalons' => JalonConfig::tous(),
             'regimes' => Regime::with('documentsRequis')->orderBy('ordre')->get(),
             'apercuFacture' => (new ReferenceService)->apercu($agence, 'facture'),
@@ -172,6 +173,7 @@ class ParametresController extends Controller
         $donnees = $request->validate([
             'devise' => ['required', 'string', 'max:10'],
             'delai_franchise_defaut' => ['required', 'integer', 'min:1', 'max:30'],
+            'franchise_terminaux_lignes' => ['nullable', 'string', 'max:4000'],
             'dossier_prefixe' => ['required', 'string', 'max:10'],
             'dossier_annee' => ['required', 'integer', 'min:2020', 'max:2100'],
         ], [
@@ -179,7 +181,31 @@ class ParametresController extends Controller
             'dossier_prefixe.required' => 'Renseignez le préfixe des dossiers.',
         ]);
 
+        $lignesTerminaux = $donnees['franchise_terminaux_lignes'] ?? '';
+        unset($donnees['franchise_terminaux_lignes']);
+
+        $terminaux = [];
+        foreach (preg_split('/\r\n|\r|\n/', (string) $lignesTerminaux) as $index => $ligne) {
+            if (trim($ligne) === '') {
+                continue;
+            }
+            $parties = array_map('trim', explode('|', $ligne, 2));
+            $terminal = $parties[0];
+            $jours = $parties[1] ?? '';
+            if ($terminal === '' || mb_strlen($terminal) > 120 || (count($parties) === 2 && $jours !== '' && (! ctype_digit($jours) || (int) $jours > 365))) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'franchise_terminaux_lignes' => 'Ligne '.($index + 1).' : utilisez « Terminal | jours gratuits » (0 à 365), ou laissez les jours vides.',
+                ]);
+            }
+            if (array_key_exists($terminal, $terminaux)) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'franchise_terminaux_lignes' => 'Le terminal « '.$terminal.' » est défini plusieurs fois.',
+                ]);
+            }
+            $terminaux[$terminal] = $jours === '' ? null : (int) $jours;
+        }
         $agence->update($donnees);
+        $this->poser($agence->id, 'franchise_terminaux', $terminaux, 'transit');
     }
 
     private function enregistrerFacturation(Request $request, $agence): void

@@ -19,7 +19,8 @@ class Conteneur extends Model
     protected $fillable = [
         'dossier_id', 'numero', 'type', 'taille', 'statut', 'date_arrivee',
         'date_sortie', 'date_restitution', 'fin_franchise', 'ligne_maritime',
-        'numero_plomb', 'poids_kg', 'notes',
+        'numero_plomb', 'poids_kg', 'notes', 'terminal', 'date_debut_stationnement',
+        'jours_gratuits_terminal', 'fin_franchise_terminal',
     ];
 
     protected function casts(): array
@@ -30,6 +31,9 @@ class Conteneur extends Model
             'date_sortie' => 'date',
             'date_restitution' => 'date',
             'fin_franchise' => 'date',
+            'date_debut_stationnement' => 'date',
+            'fin_franchise_terminal' => 'date',
+            'jours_gratuits_terminal' => 'integer',
             'poids_kg' => 'decimal:2',
         ];
     }

@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Alerte extends Model
 {
     protected $fillable = [
-        'agence_id', 'dossier_id', 'conteneur_id', 'type', 'titre', 'description',
+        'agence_id', 'dossier_id', 'conteneur_id', 'compteur', 'type', 'titre', 'description',
         'cible', 'echeance', 'gravite', 'lue', 'lue_at', 'date_alerte',
         'statut_envoi', 'envoyee_at',
     ];

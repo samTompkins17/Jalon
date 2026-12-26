@@ -59,6 +59,10 @@
                             <p class="text-[13px]">{{ $conteneur->fin_franchise?->translatedFormat('j M Y') ?? '—' }}</p>
                         </div>
                         <div>
+                            <p class="etiquette">Fin du stationnement terminal</p>
+                            <p class="text-[13px]">{{ $conteneur->fin_franchise_terminal?->translatedFormat('j M Y') ?? '—' }}</p>
+                        </div>
+                        <div>
                             <p class="etiquette">Sortie / restitution</p>
                             <p class="text-[13px]">
                                 {{ $conteneur->date_sortie?->translatedFormat('j M Y')
@@ -112,6 +116,12 @@
                     @endforeach
                 </x-champ-select>
                 <x-champ nom="date_arrivee" label="Date d'arrivée" type="date" :valeur="today()->format('Y-m-d')" />
+                <x-champ-select nom="terminal" label="Terminal" placeholder="Aucun terminal">
+                    @foreach (($terminauxFranchise ?? []) as $terminal => $jours)
+                        <option value="{{ $terminal }}" @selected(old('terminal') === $terminal)>{{ $terminal }}{{ $jours === null ? ' (sans franchise configurée)' : ' ('.$jours.' jours gratuits)' }}</option>
+                    @endforeach
+                </x-champ-select>
+                <x-champ nom="date_debut_stationnement" label="Début du stationnement terminal" type="date" />
             </div>
 
             <p class="aide text-[12px] text-muted">
