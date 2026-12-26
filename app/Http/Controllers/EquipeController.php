@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Support\ExpediteurMail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -48,11 +49,9 @@ class EquipeController extends Controller
         $this->autoriser($request);
 
         return view('equipe.inviter', [
-            'roles' => [
-                RoleUtilisateur::Transitaire,
-                RoleUtilisateur::Comptable,
-                RoleUtilisateur::Administrateur,
-            ],
+            'roles' => $request->user()->estAdministrateur()
+                ? [RoleUtilisateur::Transitaire, RoleUtilisateur::Comptable, RoleUtilisateur::Administrateur]
+                : [RoleUtilisateur::Transitaire, RoleUtilisateur::Comptable],
             'permissions' => User::PERMISSIONS,
             'descriptions' => User::DESCRIPTIONS_PERMISSIONS,
             'presets' => collect(RoleUtilisateur::internes())
@@ -83,6 +82,12 @@ class EquipeController extends Controller
         ]);
 
         $role = RoleUtilisateur::from($donnees['role']);
+        abort_if(
+            $role === RoleUtilisateur::Administrateur && ! $utilisateur->estAdministrateur(),
+            403,
+            'Seul un administrateur peut inviter un autre administrateur.'
+        );
+
         $cochees = $request->input('permissions', []);
         $permissions = collect(User::PERMISSIONS)
             ->map(fn ($libelle, $cle) => in_array($cle, $cochees, true))
@@ -171,13 +176,34 @@ class EquipeController extends Controller
 
         abort_if($membre->id === $request->user()->id, 403, 'Vous ne pouvez pas désactiver votre propre compte.');
 
-        $membre->forceFill([
-            'statut_activation' => $membre->estActif() ? StatutActivation::Expire : StatutActivation::Actif,
-        ])->save();
+        abort_if(
+            $membre->estAdministrateur() && ! $request->user()->estAdministrateur(),
+            403,
+            'Seul un administrateur peut modifier le statut d’un autre administrateur.'
+        );
+
+        $nouveauStatut = DB::transaction(function () use ($membre) {
+            $membreVerrouille = User::whereKey($membre->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($membreVerrouille->estActif() && $membreVerrouille->estAdministrateur()) {
+                $administrateursActifs = User::where('agence_id', $membreVerrouille->agence_id)
+                    ->where('role', RoleUtilisateur::Administrateur->value)
+                    ->where('statut_activation', StatutActivation::Actif->value)
+                    ->lockForUpdate()
+                    ->get();
+
+                abort_if($administrateursActifs->count() <= 1, 422, 'L’agence doit conserver au moins un administrateur actif.');
+            }
+
+            $statut = $membreVerrouille->estActif() ? StatutActivation::Expire : StatutActivation::Actif;
+            $membreVerrouille->forceFill(['statut_activation' => $statut])->save();
+
+            return $statut;
+        });
 
         return redirect()->route('equipe.index')->with(
             'succes',
-            $membre->estActif()
+            $nouveauStatut === StatutActivation::Actif
                 ? 'Le compte de '.$membre->nom.' est de nouveau actif.'
                 : 'Le compte de '.$membre->nom.' a été désactivé.'
         );
@@ -196,10 +222,36 @@ class EquipeController extends Controller
             'role.required' => 'Choisissez un rôle.',
         ]);
 
-        $membre->forceFill([
-            'role' => RoleUtilisateur::from($donnees['role']),
-            'permissions' => null,
-        ])->save();
+        $nouveauRole = RoleUtilisateur::from($donnees['role']);
+        abort_if(
+            ! $request->user()->estAdministrateur()
+                && ($membre->estAdministrateur() || $nouveauRole === RoleUtilisateur::Administrateur),
+            403,
+            'Seul un administrateur peut attribuer ou retirer le rôle administrateur.'
+        );
+
+        DB::transaction(function () use ($membre, $nouveauRole) {
+            $membreVerrouille = User::whereKey($membre->getKey())->lockForUpdate()->firstOrFail();
+
+            if (
+                $membreVerrouille->estAdministrateur()
+                && $membreVerrouille->estActif()
+                && $nouveauRole !== RoleUtilisateur::Administrateur
+            ) {
+                $administrateursActifs = User::where('agence_id', $membreVerrouille->agence_id)
+                    ->where('role', RoleUtilisateur::Administrateur->value)
+                    ->where('statut_activation', StatutActivation::Actif->value)
+                    ->lockForUpdate()
+                    ->get();
+
+                abort_if($administrateursActifs->count() <= 1, 422, 'L’agence doit conserver au moins un administrateur actif.');
+            }
+
+            $membreVerrouille->forceFill([
+                'role' => $nouveauRole,
+                'permissions' => null,
+            ])->save();
+        });
 
         return redirect()->route('equipe.index')->with('succes', 'Rôle de '.$membre->nom.' mis à jour.');
     }

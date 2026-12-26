@@ -127,8 +127,7 @@ class User extends Authenticatable
 
     public function peutFacturer(): bool
     {
-        // Le transitaire solo facture lui-même ses dossiers.
-        return $this->estAdministrateur() || $this->estComptable() || $this->est_transitaire_solo;
+        return $this->permission('facturer');
     }
 
     public function peutCreerDossiers(): bool

@@ -18,7 +18,7 @@ class Client extends Model
     protected $fillable = [
         'agence_id', 'transitaire_id', 'code', 'nom', 'type', 'email',
         'telephone', 'whatsapp', 'adresse', 'ville', 'pays',
-        'contact_nom', 'contact_telephone', 'contact_email', 'notes', 'statut',
+        'contact_nom', 'fonction', 'contact_telephone', 'contact_email', 'notes', 'statut',
     ];
 
     /** Les URL exposent le code client plutôt que son identifiant. */

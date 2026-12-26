@@ -18,6 +18,7 @@ use App\Services\ReferenceService;
 use App\Support\Format;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -250,41 +251,55 @@ class DossierController extends Controller
     public function avancerJalon(Request $request, Dossier $dossier): RedirectResponse
     {
         $this->autoriserConsultation($request, $dossier);
+        abort_unless(
+            $request->user()->estTransitaire() || $request->user()->estAdministrateur(),
+            403,
+            'Seuls les transitaires et administrateurs peuvent confirmer une étape.'
+        );
         $this->autoriser($request, 'modifier_dossiers');
 
         abort_if($dossier->jalon_actuel >= 9, 422, 'Le dossier est déjà au dernier jalon.');
 
         $donnees = $request->validate([
             'date_passage' => ['required', 'date', 'before_or_equal:today'],
+            'condition_confirmee' => ['accepted'],
             'commentaire' => ['nullable', 'string', 'max:500'],
         ], [
             'date_passage.required' => 'Renseignez la date de passage.',
             'date_passage.before_or_equal' => 'La date de passage ne peut pas être dans le futur.',
+            'condition_confirmee.accepted' => 'Confirmez que la condition de passage est remplie.',
         ]);
 
-        $nouveau = $dossier->jalon_actuel + 1;
-        $configuration = JalonConfig::tous()->firstWhere('ordre', $nouveau);
+        [$dossier, $nouveau, $configuration] = DB::transaction(function () use ($dossier, $request, $donnees) {
+            $dossierVerrouille = Dossier::whereKey($dossier->getKey())->lockForUpdate()->firstOrFail();
+            abort_if($dossierVerrouille->jalon_actuel >= 9, 422, 'Le dossier est déjà au dernier jalon.');
 
-        HistoriqueStatut::create([
-            'dossier_id' => $dossier->id,
-            'user_id' => $request->user()->id,
-            'jalon' => $nouveau,
-            'jalon_precedent' => $dossier->jalon_actuel,
-            'action' => 'avance',
-            'commentaire' => $donnees['commentaire'] ?? null,
-            'date_passage' => $donnees['date_passage'],
-        ]);
+            $nouveau = $dossierVerrouille->jalon_actuel + 1;
+            $configuration = JalonConfig::tous()->firstWhere('ordre', $nouveau);
 
-        $dossier->forceFill([
-            'jalon_actuel' => $nouveau,
-            'date_cloture' => $nouveau === 9 ? $donnees['date_passage'] : null,
-        ])->save();
+            HistoriqueStatut::create([
+                'dossier_id' => $dossierVerrouille->id,
+                'user_id' => $request->user()->id,
+                'jalon' => $nouveau,
+                'jalon_precedent' => $dossierVerrouille->jalon_actuel,
+                'action' => 'avance',
+                'commentaire' => $donnees['commentaire'] ?? null,
+                'date_passage' => $donnees['date_passage'],
+            ]);
 
-        if ($nouveau === 9) {
-            $dossier->conteneurs()
-                ->where('statut', StatutConteneur::AuPort)
-                ->update(['statut' => StatutConteneur::Sorti, 'date_sortie' => $donnees['date_passage']]);
-        }
+            $dossierVerrouille->forceFill([
+                'jalon_actuel' => $nouveau,
+                'date_cloture' => $nouveau === 9 ? $donnees['date_passage'] : null,
+            ])->save();
+
+            if ($nouveau === 9) {
+                $dossierVerrouille->conteneurs()
+                    ->where('statut', StatutConteneur::AuPort)
+                    ->update(['statut' => StatutConteneur::Sorti, 'date_sortie' => $donnees['date_passage']]);
+            }
+
+            return [$dossierVerrouille, $nouveau, $configuration];
+        });
 
         app(JournalService::class)->enregistrer(
             'jalon',
@@ -527,7 +542,7 @@ class DossierController extends Controller
 
     private function autoriser(Request $request, string $permission): void
     {
-        abort_unless($request->user()->permission($permission) || $request->user()->estAdministrateur(), 403, 'Action non autorisée pour votre compte.');
+        abort_unless($request->user()->permission($permission), 403, 'Action non autorisée pour votre compte.');
     }
 
     private function autoriserConsultation(Request $request, Dossier $dossier): void

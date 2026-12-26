@@ -85,11 +85,58 @@
             </div>
         </div>
 
+        {{-- Liste des 9 jalons --}}
+        <div class="portail-jalons mt-4">
+            <h3 class="portail-jalons-titre">Avancement du dossier</h3>
+            <ol class="portail-jalons-liste">
+                @php
+                    $jalons = [
+                        'Dossier créé',
+                        'Documents transmis',
+                        'ECTN / BESC',
+                        'Manifeste déposé',
+                        'Déclaration soumise',
+                        'Inspection',
+                        'Droits à payer',
+                        'Bon à enlever',
+                        'Marchandise livrée',
+                    ];
+                @endphp
+                @foreach ($jalons as $index => $jalonNom)
+                    @php
+                        $numero = $index + 1;
+                        $etat = 'avenir';
+                        if ($numero < $dossier->jalon_actuel) {
+                            $etat = 'termine';
+                        } elseif ($numero === $dossier->jalon_actuel) {
+                            $etat = 'en-cours';
+                        }
+                    @endphp
+                    <li class="portail-jalon portail-jalon--{{ $etat }}">
+                        <span class="portail-jalon-num">0{{ $numero }}</span>
+                        <span class="portail-jalon-nom">{{ $jalonNom }}</span>
+                    </li>
+                @endforeach
+            </ol>
+        </div>
+
         <div class="portail-note">
             <x-icone nom="info" :taille="15" />
             <span>
                 Le détail des documents et des factures est disponible dans votre espace client.
             </span>
+        </div>
+
+        <div class="portail-agence mt-4">
+            <h3 class="portail-agence-titre">Agence démonstration</h3>
+            <div class="portail-agence-details">
+                <div class="portail-agence-ligne">
+                    <span>📞 +228 91 00 00 00</span>
+                </div>
+                <div class="portail-agence-ligne">
+                    <span>📍 Lomé, Togo</span>
+                </div>
+            </div>
         </div>
     @endif
 @endsection

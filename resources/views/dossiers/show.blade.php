@@ -22,7 +22,11 @@
             <x-bouton href="{{ route('dossiers.edit', $dossier) }}" variante="contour">Modifier le dossier</x-bouton>
         @endif
 
-        @if ($dossier->jalon_actuel < 9)
+        @if (
+            $dossier->jalon_actuel < 9
+            && (auth()->user()->estTransitaire() || auth()->user()->estAdministrateur())
+            && auth()->user()->permission('modifier_dossiers')
+        )
             <x-bouton type="button" data-modale-ouvrir="#modale-jalon">
                 Passer au jalon {{ $dossier->jalon_actuel + 1 }}
             </x-bouton>
@@ -80,7 +84,11 @@
         @include('dossiers.partiels.'.$onglet)
     </div>
 
-    @if ($dossier->jalon_actuel < 9)
+    @if (
+        $dossier->jalon_actuel < 9
+        && (auth()->user()->estTransitaire() || auth()->user()->estAdministrateur())
+        && auth()->user()->permission('modifier_dossiers')
+    )
         <x-modale
             id="modale-jalon"
             :titre="'Passer au jalon '.($dossier->jalon_actuel + 1)"
@@ -100,6 +108,11 @@
                         {{ $jalonSuivant?->condition_passage ?? 'Vérifiez que les étapes précédentes sont terminées.' }}
                     </span>
                 </div>
+
+                <label class="mb-4 flex items-start gap-3 text-sm">
+                    <input type="checkbox" name="condition_confirmee" value="1" required class="mt-1">
+                    <span>Je confirme que cette condition est remplie.</span>
+                </label>
 
                 <x-champ
                     nom="date_passage"

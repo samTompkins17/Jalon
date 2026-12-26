@@ -26,6 +26,7 @@ class PortailController extends Controller
         $client = $this->client($request);
 
         $dossiers = $client->dossiers()
+            ->where('brouillon', false)
             ->with(['conteneurs', 'regime', 'factures.paiements'])
             ->latest('date_ouverture')
             ->get();
@@ -40,7 +41,7 @@ class PortailController extends Controller
     {
         $client = $this->client($request);
 
-        abort_unless($dossier->client_id === $client->id, 404);
+        abort_unless($dossier->client_id === $client->id && ! $dossier->brouillon, 404);
 
         $dossier->load([
             'regime',
@@ -76,6 +77,7 @@ class PortailController extends Controller
 
         if ($code !== '') {
             $dossier = Dossier::where('code_suivi', mb_strtoupper($code))
+                ->where('brouillon', false)
                 ->with(['regime', 'conteneurs'])
                 ->first();
 

@@ -21,9 +21,51 @@ use App\Http\Controllers\ProfilController;
 use App\Http\Middleware\AdministrationPlateforme;
 use App\Http\Middleware\AgenceActive;
 use App\Http\Middleware\EspaceInterne;
+use App\Http\Middleware\PreventBackCache;
+use App\Models\Client;
+use App\Models\Dossier;
+use App\Models\Facture;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+
+// Ces identifiants sont uniques par agence, pas sur toute la plateforme.
+// Résoudre les URL dans le périmètre du compte connecté évite les collisions
+// entre deux agences utilisant les mêmes préfixes métier.
+Route::bind('dossier', function (string $reference) {
+    $utilisateur = Auth::user();
+    $requete = Dossier::where('reference', $reference);
+
+    if ($utilisateur instanceof User) {
+        $requete->when(
+            $utilisateur->estClient(),
+            fn ($query) => $query->where('client_id', $utilisateur->client_id),
+            fn ($query) => $query->where('agence_id', $utilisateur->agence_id),
+        );
+    }
+
+    return $requete->firstOrFail();
+});
+
+Route::bind('client', function (string $code) {
+    $requete = Client::where('code', $code);
+
+    if (($utilisateur = Auth::user()) instanceof User && $utilisateur->agence_id) {
+        $requete->where('agence_id', $utilisateur->agence_id);
+    }
+
+    return $requete->firstOrFail();
+});
+
+Route::bind('facture', function (string $numero) {
+    $requete = Facture::where('numero', $numero);
+
+    if (($utilisateur = Auth::user()) instanceof User && $utilisateur->agence_id) {
+        $requete->where('agence_id', $utilisateur->agence_id);
+    }
+
+    return $requete->firstOrFail();
+});
 
 Route::get('/', function () {
     $utilisateur = Auth::user();
@@ -37,7 +79,7 @@ Route::get('/', function () {
     return $utilisateur->estSuperAdmin()
         ? redirect()->route('plateforme.tableau-de-bord')
         : redirect()->route('tableau-de-bord');
-});
+})->middleware(PreventBackCache::class);
 
 Route::view('/conditions-utilisation', 'conditions')->name('conditions');
 Route::view('/animations', 'animations-demo')->name('animations');
@@ -89,7 +131,7 @@ Route::post('/deconnexion', [AuthController::class, 'destroy'])
     ->middleware('auth')
     ->name('deconnexion');
 
-Route::middleware(['auth', AdministrationPlateforme::class])
+Route::middleware(['auth', AdministrationPlateforme::class, PreventBackCache::class])
     ->prefix('plateforme')
     ->name('plateforme.')
     ->group(function () {
@@ -105,7 +147,7 @@ Route::middleware(['auth', AdministrationPlateforme::class])
         Route::get('/journal', [AdministrationPlateformeController::class, 'journal'])->name('journal');
     });
 
-Route::middleware(['auth', AgenceActive::class])->group(function () {
+Route::middleware(['auth', AgenceActive::class, PreventBackCache::class])->group(function () {
     // Profil et préférences.
     Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');
     Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');

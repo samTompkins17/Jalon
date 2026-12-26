@@ -94,7 +94,7 @@
                 <div>
                     <p class="etiquette">WhatsApp</p>
                     <p class="mt-1 text-[13.5px] font-medium" style="color: var(--c-teal)">{{ $client->whatsapp ?? '—' }}</p>
-                    <p class="text-[12px] text-muted">Canal privilégié pour alertes</p>
+                    <p class="text-[12px] text-muted">Pour partager le suivi du dossier</p>
                 </div>
 
                 <div>

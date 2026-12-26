@@ -42,7 +42,4 @@
         <a href="{{ route('inscription') }}">Créer mon espace</a>
     </p>
 
-    <p class="mt-10 text-center text-[13px] text-muted">
-        Données de démonstration : noms, numéros et montants sont fictifs.
-    </p>
 @endsection

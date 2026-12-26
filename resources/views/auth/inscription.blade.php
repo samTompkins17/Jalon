@@ -5,7 +5,7 @@
 
 @section('contenu')
     <h1 class="auth-titre" style="font-size: clamp(26px, 3.4vw, 34px)">Créer mon espace</h1>
-    <p class="auth-sous-titre">Gestion et suivi de dossiers douaniers</p>
+    <p class="auth-sous-titre">Gérez vos dossiers, votre équipe, vos coûts et vos factures.</p>
 
     <p class="champ-label">Vous êtes…</p>
 
@@ -136,7 +136,4 @@
         @endif
     </p>
 
-    <p class="mt-10 text-center text-[13px] text-muted">
-        Données de démonstration : noms, numéros et montants sont fictifs.
-    </p>
 @endsection

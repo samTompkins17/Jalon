@@ -12,7 +12,19 @@ class ExampleTest extends TestCase
      */
     public function test_guest_sees_the_vitrine_on_the_root(): void
     {
-        $this->get('/')->assertOk()->assertSee('Vos dossiers avancent');
+        $response = $this->get('/');
+
+        $response->assertOk()
+            ->assertSee('Évitez les surestaries.')
+            ->assertSee('Demander une démo agence')
+            ->assertSee('Moins de surestaries, moins d’appels, plus de marge.')
+            ->assertSee('Transitaire solo')
+            ->assertSee('Agence de transit')
+            ->assertDontSee('Pour vos clients')
+            ->assertDontSee('Portail client')
+            ->assertDontSee('0 compte');
+
+        $this->assertSame(11, substr_count($response->getContent(), '<section'));
     }
 
     public function test_root_redirects_guests_to_login_without_vitrine(): void

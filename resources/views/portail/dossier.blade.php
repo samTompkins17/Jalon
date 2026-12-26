@@ -54,6 +54,41 @@
         </p>
     </div>
 
+    {{-- Liste des 9 jalons --}}
+    <div class="portail-jalons mt-4">
+        <h3 class="portail-jalons-titre">Avancement du dossier</h3>
+        <ol class="portail-jalons-liste">
+            @php
+                $jalons = [
+                    'Dossier créé',
+                    'Documents transmis',
+                    'ECTN / BESC',
+                    'Manifeste déposé',
+                    'Déclaration soumise',
+                    'Inspection',
+                    'Droits à payer',
+                    'Bon à enlever',
+                    'Marchandise livrée',
+                ];
+            @endphp
+            @foreach ($jalons as $index => $jalonNom)
+                @php
+                    $numero = $index + 1;
+                    $etat = 'avenir';
+                    if ($numero < $dossier->jalon_actuel) {
+                        $etat = 'termine';
+                    } elseif ($numero === $dossier->jalon_actuel) {
+                        $etat = 'en-cours';
+                    }
+                @endphp
+                <li class="portail-jalon portail-jalon--{{ $etat }}">
+                    <span class="portail-jalon-num">0{{ $numero }}</span>
+                    <span class="portail-jalon-nom">{{ $jalonNom }}</span>
+                </li>
+            @endforeach
+        </ol>
+    </div>
+
     <div class="portail-section">
         <div class="flex items-center justify-between gap-3">
             <h2>Documents partagés</h2>

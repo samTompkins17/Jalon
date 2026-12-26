@@ -8,7 +8,7 @@
 
 @section('titre', $creation ? 'Nouveau client' : 'Modifier le client')
 
-@section('sous-titre', $creation ? 'Un client peut avoir plusieurs dossiers.' : $client->code.' · '.$client->nom)
+@section('sous-titre', $creation ? 'Créez sa fiche pour rattacher ses dossiers.' : $client->code.' · '.$client->nom)
 
 @section('fil')
     <a href="{{ route('clients.index') }}">Clients</a>
@@ -24,7 +24,7 @@
         @endif
 
         <div class="grid gap-5" style="max-width:980px">
-            <x-carte titre="Informations générales">
+            <x-carte titre="Fiche client">
                 <div class="groupe-champs">
                     <x-champ-select nom="type" label="Type de client" requis>
                         @foreach (['entreprise' => 'Entreprise', 'particulier' => 'Particulier'] as $valeur => $libelle)
@@ -33,37 +33,31 @@
                     </x-champ-select>
 
                     <x-champ nom="nom" label="Nom ou raison sociale" placeholder="Ex. Société Adjo Import SARL" requis :valeur="$client->nom" />
-
-                    <x-champ nom="contact_nom" label="Contact principal" placeholder="Ex. Adjo Mensah" requis :valeur="$client->contact_nom" />
-
-                    <x-champ nom="fonction" label="Fonction" placeholder="Ex. Directrice Générale / Responsable Achats" :valeur="$client->fonction" />
-
-                    <x-champ nom="telephone" label="Téléphone" placeholder="+228 90 00 00 00" requis :valeur="$client->telephone" />
-
-                    <x-champ nom="whatsapp" label="WhatsApp" placeholder="+228 90 00 00 00 (pour alertes automatiques)" :valeur="$client->whatsapp" />
-
-                    <x-champ nom="email" label="E-mail" type="email" placeholder="contact@entreprise.tg" requis :valeur="$client->email" />
-
                     <x-champ nom="ville" label="Ville" placeholder="Lomé" :valeur="$client->ville" />
-
                     <x-champ nom="adresse" label="Adresse" placeholder="Zone Industrielle Portuaire, Boulevard du Mono" :valeur="$client->adresse" style="grid-column:1/-1" />
-
-                    <x-champ-zone nom="notes" label="Notes internes" placeholder="Particularités de dédouanement, régimes habituels, consignes spécifiques…" :valeur="$client->notes" style="grid-column:1/-1" />
                 </div>
             </x-carte>
 
+            <x-carte titre="Contact principal" sous-titre="Facultatif : ajoutez les coordonnées utiles à votre équipe.">
+                <div class="groupe-champs">
+                    <x-champ nom="contact_nom" label="Nom du contact" placeholder="Ex. Adjo Mensah" :valeur="$client->contact_nom" />
+                    <x-champ nom="fonction" label="Fonction" placeholder="Ex. Responsable achats" :valeur="$client->fonction" />
+                    <x-champ nom="telephone" label="Téléphone" placeholder="+228 90 00 00 00" :valeur="$client->telephone" />
+                    <x-champ nom="whatsapp" label="WhatsApp (avec indicatif pays)" placeholder="+228 90 00 00 00" :valeur="$client->whatsapp" />
+                    <x-champ nom="email" label="E-mail de contact" type="email" placeholder="contact@entreprise.tg" :valeur="$client->email" />
+                </div>
+            </x-carte>
+
+            <x-carte titre="Notes internes" sous-titre="Facultatif · visibles par votre équipe uniquement.">
+                <x-champ-zone nom="notes" label="Notes" placeholder="Consignes ou particularités utiles pour les prochains dossiers…" :valeur="$client->notes" />
+            </x-carte>
+
             @if ($creation)
-                <x-carte titre="Compte client" sous-titre="Accès en lecture seule au portail de suivi">
-                    <label class="flex items-start gap-3" style="cursor:pointer">
-                        <input type="checkbox" name="inviter" value="1" @checked(old('inviter')) style="margin-top:3px">
-                        <span>
-                            <span class="block text-[13.5px] font-medium">Envoyer une invitation d'accès à l'espace client</span>
-                            <span class="block text-[12.5px] text-muted">
-                                Le client reçoit un lien valable 7 jours pour définir son mot de passe et suivre ses dossiers
-                                en lecture seule.
-                            </span>
-                        </span>
-                    </label>
+                <x-carte titre="Suivi du dossier" sous-titre="Le client n’a pas besoin de compte Jalon.">
+                    <p class="text-[13px] leading-relaxed text-muted">
+                        Après avoir créé un dossier, ouvrez sa fiche et partagez le lien de suivi directement par WhatsApp.
+                        Ajoutez le numéro WhatsApp du contact ci-dessus pour préparer le message.
+                    </p>
                 </x-carte>
             @endif
 

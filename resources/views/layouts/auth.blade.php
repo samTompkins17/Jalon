@@ -29,7 +29,7 @@
 
             <div class="auth-visuel-bas">
                 <p class="auth-visuel-eyebrow"><i aria-hidden="true"></i>Transit et douane</p>
-                <p class="auth-visuel-titre">Chaque dossier, du premier document à la livraison.</p>
+                <p class="auth-visuel-titre">Toute l’activité de votre agence, du dossier à l’encaissement.</p>
 
                 <ul class="auth-visuel-liste">
                     <li>Les neuf jalons datés, partagés avec le client</li>

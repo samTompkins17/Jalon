@@ -6,6 +6,12 @@
     $typeConteneur = $dossier->conteneurs->first()?->type ?? 'conteneur';
     $courtes = [1 => 'Créé', 2 => 'Docs', 3 => 'ECTN', 4 => 'Manif.', 5 => 'Décl.', 6 => 'Insp.', 7 => 'Droits', 8 => 'BAE', 9 => 'Livré'];
     $lienSuivi = route('suivi', ['code' => $dossier->code_suivi]);
+    $numeroWhatsApp = preg_replace('/\D+/', '', (string) $dossier->client?->whatsapp);
+    $nomDestinataire = $dossier->client?->contact_nom ?: $dossier->client?->nom ?: 'Bonjour';
+    $messageWhatsApp = 'Bonjour '.$nomDestinataire.', voici le lien pour suivre votre dossier '.$dossier->reference.' : '.$lienSuivi;
+    $lienWhatsApp = ! $dossier->brouillon && $numeroWhatsApp !== ''
+        ? 'https://wa.me/'.$numeroWhatsApp.'?text='.rawurlencode($messageWhatsApp)
+        : null;
 @endphp
 
 <div class="grid gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
@@ -222,11 +228,22 @@
                 </span>
             </div>
 
-            <div class="mt-4">
-                <button type="button" class="lien-action" data-copier="{{ $lienSuivi }}">
-                    Copier le lien de suivi public
-                </button>
-            </div>
+            @if (! $dossier->brouillon)
+                <div class="mt-4 flex flex-wrap items-center gap-3">
+                    <button type="button" class="lien-action" data-copier="{{ $lienSuivi }}">
+                        Copier le lien de suivi public
+                    </button>
+                    @if ($lienWhatsApp)
+                        <x-bouton :href="$lienWhatsApp" taille="petit" target="_blank" rel="noopener noreferrer">
+                            Partager sur WhatsApp
+                        </x-bouton>
+                    @else
+                        <span class="text-[12px] text-muted">Ajoutez un numéro WhatsApp à la fiche client pour préparer le message.</span>
+                    @endif
+                </div>
+            @else
+                <p class="mt-4 text-[12px] text-muted">Le lien de suivi sera disponible quand le dossier ne sera plus un brouillon.</p>
+            @endif
         </x-carte>
     </div>
 </div>

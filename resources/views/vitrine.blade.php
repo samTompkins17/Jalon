@@ -32,7 +32,7 @@ document.documentElement.classList.add('js');
    Vitrine Jalon — charte de l'application, néomorphisme très discret.
    ========================================================================== */
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--c-page);color:var(--c-ink);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--c-page);color:var(--c-ink);overflow-x:clip;-webkit-font-smoothing:antialiased}
 .vt{max-width:1180px;margin:0 auto;padding:0 24px}
 .vt a{text-underline-offset:3px}
 .saut{position:absolute;left:12px;top:-64px;z-index:60;display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:0 0 12px 12px;background:var(--c-ink);color:var(--c-page);font-size:.92rem;font-weight:600;text-decoration:none}
@@ -151,6 +151,17 @@ section[id]{scroll-margin-top:86px}
 .vt-intro{color:var(--c-muted);max-width:60ch;font-size:1.01rem;line-height:1.64;margin:0}
 .vt-index{font-size:.78rem;letter-spacing:.16em;color:var(--c-muted);white-space:nowrap;padding-bottom:6px}
 .vt-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:16px}
+.vt-hero-eyebrow{display:inline-flex;align-items:center;gap:10px;margin:0 0 18px;padding:6px 13px;border-radius:999px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);color:rgba(245,245,247,.92);font-size:.74rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.vt-hero-eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:#ff9c6e;flex:none}
+.vt-comp{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:22px}
+.vt-comp-col{border-radius:var(--r-m);padding:24px 26px;border:1px solid var(--c-line);background:var(--c-surface-2)}
+.vt-comp-col--apres{background:color-mix(in srgb,var(--c-brand-soft) 34%,var(--c-surface));border-color:color-mix(in srgb,var(--c-brand) 24%,var(--c-line));box-shadow:var(--ombre-fine)}
+.vt-comp-titre{display:flex;align-items:center;gap:9px;margin:0 0 14px;font-size:.82rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--c-muted)}
+.vt-comp-col--apres .vt-comp-titre{color:var(--c-brand-texte)}
+.vt-comp ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:.93rem;line-height:1.5;color:var(--c-ink-2)}
+.vt-comp li{display:flex;gap:10px;align-items:flex-start}
+.vt-comp li::before{content:"×";color:var(--c-rose);font-weight:700;line-height:1.4;flex:none}
+.vt-comp-col--apres li::before{content:"✓";color:var(--c-green)}
 
 .vt-c{position:relative;background:var(--c-surface);border:1px solid var(--c-line);border-radius:var(--r-m);padding:26px;box-shadow:var(--ombre-fine);transition:box-shadow .3s,transform .4s var(--ease)}
 /* L'ombre portée reste animée au survol (paint, une seule fois, élément
@@ -334,8 +345,10 @@ section[id]{scroll-margin-top:86px}
 .vt-final{position:relative;overflow:hidden;margin:0 auto 8px;padding:72px 40px;text-align:center;border-radius:26px;color:var(--c-page);box-shadow:var(--ombre-pose);background:linear-gradient(rgba(26,25,23,.88),rgba(26,25,23,.94)),url('{{ asset('img/cta-conteneurs.webp') }}') center/cover no-repeat var(--c-ink)}
 .vt-final::before{content:"";position:absolute;inset:-40% -10% auto;height:520px;background:radial-gradient(50% 60% at 50% 0%,color-mix(in srgb,var(--c-brand) 46%,transparent),transparent 72%);opacity:.35;pointer-events:none}
 .vt-final h2{position:relative;margin:0 auto 14px;max-width:20ch;color:var(--c-page);font-size:clamp(1.8rem,3.5vw,2.6rem);letter-spacing:-.035em;line-height:1.08}
-.vt-final p{position:relative;margin:0 auto 28px;max-width:46ch;opacity:.72}
+.vt-final p{position:relative;margin:0 auto 28px;max-width:46ch;opacity:.84}
 .vt-final .vt-actions{position:relative;justify-content:center;margin:0}
+.vt-final .btn-encre{background:rgba(255,255,255,.14);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.32);color:#fff}
+.vt-final .btn-encre:hover{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.5)}
 
 /* ---------- Pied de page ---------- */
 .vt-pied{border-top:var(--vt-hair);margin-top:60px;background:color-mix(in srgb,var(--c-surface-2) 55%,var(--c-page))}
@@ -362,7 +375,7 @@ section[id]{scroll-margin-top:86px}
   .vt-nav{grid-template-columns:1fr auto;gap:12px}
   .vt-liens{display:none}
   .menu-toggle{display:inline-flex}
-  .vt-mobile-drawer{display:block;pointer-events:auto}
+  .vt-mobile-drawer{display:block}
   .jour article,.jour article:nth-child(even){grid-template-columns:1fr;gap:20px;padding:32px 0}
   .jour article:nth-child(even) .jour-texte{order:0}
   .gx{grid-template-columns:1fr;gap:0}
@@ -374,7 +387,7 @@ section[id]{scroll-margin-top:86px}
   .mod{grid-template-columns:1fr;gap:26px}
   .secu,.chiffres{grid-template-columns:repeat(2,1fr);gap:18px}
   .pionniers{grid-template-columns:1fr;gap:18px}
-  .offres{grid-template-columns:1fr}
+  .offres,.vt-comp{grid-template-columns:1fr}
   .vt-entete{grid-template-columns:1fr}
   .vt-index{display:none}
   .cameo{display:none}
@@ -478,19 +491,21 @@ section[id]{scroll-margin-top:86px}
 <section class="vt-hero-bande">
 <div class="vt vt-hero">
 <div>
-<h1>
-<span class="ln"><span style="--i:0">Vos dossiers avancent.</span></span>
-<span class="ln"><span style="--i:1">Jalon <em>en garde</em></span></span>
-<span class="ln"><span style="--i:2"><em>la trace</em>.</span></span>
+  <h1>
+<span class="ln"><span style="--i:0">Chaque dossier</span></span>
+<span class="ln"><span style="--i:1">et toute l’équipe</span></span>
+<span class="ln"><span style="--i:2"><em>sur le même cap.</em></span></span>
 </h1>
-<p class="vt-lead" data-r style="--d:4">Dossiers, conteneurs, documents, factures et clients dans une seule application, pensée pour les transitaires du Port de Lomé. Chaque étape datée, chaque importateur informé.</p>
+<p class="vt-lead" data-r style="--d:4">Jalon rassemble l’avancement, les échéances, les documents et les coûts. Chacun dans l’équipe retrouve les informations utiles à son rôle, et vos clients suivent leur dossier par code.</p>
 <div class="vt-actions" data-r style="--d:5">
-@if ($urlInscription)<x-bouton :href="$urlInscription">Je suis solo : créer mon espace</x-bouton>@endif
-@if ($urlDemo)<a href="{{ $urlDemo }}" class="btn btn-encre">Demander une démo</a>@endif
+@if ($urlInscription)<x-bouton :href="$urlInscription">Créer mon espace solo</x-bouton>@endif
+@if ($urlDemo)<a href="{{ $urlDemo }}" class="btn btn-encre">Voir Jalon pour mon agence</a>@endif
 </div>
 <ul class="vt-preuves" data-r style="--d:5">
-<li>Interface en français</li>
-<li>Données isolées par agence</li>
+<li>Franchise suivie conteneur par conteneur</li>
+<li>Code client, sans compte</li>
+<li>Débours et marge par dossier</li>
+<li>Solo ou équipe avec rôles</li>
 </ul>
 @if ($urlSuivi)
 <form class="vt-suivi" method="GET" action="{{ $urlSuivi }}" data-r style="--d:6">
@@ -542,16 +557,36 @@ section[id]{scroll-margin-top:86px}
 <section class="vt vt-section" id="solution">
 <div class="vt-entete">
 <div>
-<p class="vt-eyebrow" data-r>La solution</p>
-<h2 data-r>Un seul endroit pour piloter chaque dossier.</h2>
-<p class="vt-intro" data-r>Jalon réunit le pilotage de l’agence et la relation client dans une interface unique, pensée pour le transit au Port de Lomé.</p>
+<p class="vt-eyebrow" data-r>Avant / Après Jalon</p>
+<h2 data-r>Les échéances sous les yeux. La marge aussi.</h2>
+<p class="vt-intro" data-r>Jalon rassemble le suivi et la gestion de vos dossiers autour de GUCE, SEGUCE et SYDONIA. Vous savez ce qui avance, ce qui bloque et ce que chaque dossier rapporte.</p>
 </div>
 <span class="vt-index">01 / 07</span>
 </div>
+<div class="vt-comp">
+<div class="vt-comp-col" data-r>
+<p class="vt-comp-titre">Quand le suivi est dispersé</p>
+<ul>
+<li>Un bon à enlever oublié ou suivi trop tard entraîne des frais de surestarie évitables.</li>
+<li>Vos importateurs appellent et relancent sur WhatsApp pour savoir où en est leur conteneur.</li>
+<li>Les débours, reçus et pièces restent dispersés entre cahiers, messages et tableurs.</li>
+<li>Difficile de connaître la marge nette réelle dossier par dossier avant la fin du mois.</li>
+</ul>
+</div>
+<div class="vt-comp-col vt-comp-col--apres" data-r style="--d:1">
+<p class="vt-comp-titre">Avec Jalon · Le prochain pas est visible</p>
+<ul>
+<li>Compteur de franchise dès le bon à enlever avec alertes automatiques.</li>
+<li>Un code de suivi public (sans compte) : le client consulte l'avancement tout seul.</li>
+<li>Dossiers, conteneurs, pièces exigées par régime, coûts et factures PDF sur une même fiche.</li>
+<li>Marge calculée en direct (facturé − coûts saisis) et équipe structurée par rôle.</li>
+</ul>
+</div>
+</div>
 <div class="vt-grille">
-<article class="vt-c" data-r><span class="vt-n">Pilotage</span><h3>Tout au même endroit</h3><p>Dossiers, pièces justificatives, conteneurs, coûts et factures vivent dans la même fiche, à jour à chaque étape.</p></article>
-<article class="vt-c" data-r style="--d:1"><span class="vt-n">Franchise</span><h3>La date limite toujours connue</h3><p>La fin de franchise est calculée pour chaque conteneur et rappelée à J-2, J-1 et J0, dans l’application.</p></article>
-<article class="vt-c" data-r style="--d:2"><span class="vt-n">Relation client</span><h3>Le client suit tout seul</h3><p>Un code de suivi ou un portail en lecture seule : l’importateur voit l’avancement et ses documents, sans appeler.</p></article>
+<article class="vt-c" data-r><span class="vt-n">Échéances visibles</span><h3>Alertes de franchise</h3><p>Suivez la fin de franchise conteneur par conteneur dès le bon à enlever et repérez les échéances qui demandent votre attention.</p></article>
+<article class="vt-c" data-r style="--d:1"><span class="vt-n">Client informé</span><h3>Suivi par simple code</h3><p>L’importateur consulte les jalons franchis sans créer de compte. Vos informations financières restent privées.</p></article>
+<article class="vt-c" data-r style="--d:2"><span class="vt-n">Marge lisible</span><h3>Coûts et factures liés</h3><p>Enregistrez les débours, facturez avec paiements partiels et voyez la marge calculée à partir des montants saisis.</p></article>
 </div>
 </section>
 
@@ -559,8 +594,8 @@ section[id]{scroll-margin-top:86px}
 <div class="vt-entete">
 <div>
 <p class="vt-eyebrow" data-r>Une journée avec Jalon</p>
-<h2 data-r>De l’arrivée du B/L au bon à enlever.</h2>
-<p class="vt-intro" data-r>Suivez le dossier JL-2027-0031. Chaque moment montre ce que Jalon enregistre et ce que votre client voit.</p>
+<h2 data-r>Du premier document à la livraison, rien ne se perd.</h2>
+<p class="vt-intro" data-r>Voici comment un dossier avance dans Jalon, de son ouverture jusqu’à la facture, et ce que votre client peut suivre de son côté.</p>
 </div>
 <span class="vt-index">02 / 07</span>
 </div>
@@ -652,8 +687,8 @@ section[id]{scroll-margin-top:86px}
 
 @if ($urlDemo)
 <div class="bande-cta" data-r>
-<p>Vous voulez voir ce parcours sur vos propres dossiers ?<small>Une démonstration de 20 minutes suffit pour décider.</small></p>
-<a href="{{ $urlDemo }}" class="btn btn-encre btn-petit">Demander une démo</a>
+<p>Voyez Jalon avec le parcours de votre agence.<small>En 20 minutes, identifiez comment le paramétrer pour votre équipe.</small></p>
+<a href="{{ $urlDemo }}" class="btn btn-encre btn-petit">Réserver ma démo agence</a>
 </div>
 @endif
 </section>
@@ -667,11 +702,6 @@ section[id]{scroll-margin-top:86px}
         ['alertes','Alertes','Chaque échéance annoncée à l’avance','Franchise, document à fournir, facture à échéance, arrivée proche : toutes vos alertes, classées par priorité.',['Filtres Toutes, Non lues, Critiques','Ouvrir le dossier concerné ou marquer comme lue']],
         ['facturation','Facturation','Facturez et suivez chaque règlement','Les factures de chaque dossier avec leur état, le total, les acomptes reçus et le solde à venir.',['États Émise, Partiellement payée, Payée','Marge du dossier sous les yeux','Version PDF de la facture']],
     ];
-    $mobiles = [
-        ['espace-client-mobile','Portail client','Tous ses dossiers, leur progression et leur alerte, en lecture seule.'],
-        ['suivi-par-code-mobile','Suivi par code','L’importateur entre son code et voit où en est sa marchandise, sans compte.'],
-    ];
-
     // Dimensions intrinsèques des captures : évite tout décalage de mise en page.
     $dim = static function (string $nom): array {
         $taille = @getimagesize(public_path('img/captures/'.$nom.'.webp'));
@@ -683,15 +713,14 @@ section[id]{scroll-margin-top:86px}
 <div class="vt-entete">
 <div>
 <p class="vt-eyebrow" data-r>Aperçu</p>
-<h2 data-r>L’interface, écran par écran.</h2>
-<p class="vt-intro" data-r>Huit écrans, données fictives, captures filigranées. Cliquez sur une image pour l’agrandir.</p>
+<h2 data-r>Voyez ce que vous piloterez dès le premier dossier.</h2>
+<p class="vt-intro" data-r>Parcourez six écrans de Jalon avec des données fictives. Cliquez sur une image pour l’agrandir.</p>
 </div>
 <span class="vt-index">03 / 07</span>
 </div>
 <div class="gx">
 <div class="gx-visuel" data-r>
 <div class="gx-cadre">
-<div class="sh-b"><i></i><i></i><i></i></div>
 <button type="button" class="gx-ouvrir" id="gxOuvrir" data-zoom="{{ asset('img/captures/'.$ecrans[0][0].'.webp') }}" aria-label="Agrandir l’aperçu">
 <span class="gx-images">
 @foreach ($ecrans as $i => $e)
@@ -717,21 +746,9 @@ section[id]{scroll-margin-top:86px}
 </ol>
 </div>
 
-<div style="margin-top:64px">
-<div class="vt-entete">
-<div><p class="vt-eyebrow" data-r>Pour vos clients</p>
-<h2 data-r>Le suivi dans la poche de l’importateur.</h2></div>
-</div>
-<div class="ph">
-@foreach ($mobiles as $m)
-<figure data-r style="--d:{{ $loop->index }}"><button type="button" class="ph-i" data-zoom="{{ asset('img/captures/'.$m[0].'.webp') }}" aria-label="Agrandir : {{ $m[1] }}"><img src="{{ asset('img/captures/'.$m[0].'.webp') }}" alt="{{ $m[1] }}" width="{{ $dim($m[0])[0] }}" height="{{ $dim($m[0])[1] }}" loading="lazy" decoding="async"></button><figcaption><b>{{ $m[1] }}</b>{{ $m[2] }}</figcaption></figure>
-@endforeach
-</div>
-</div>
-
 <div class="bande-cta" data-r>
-<p>Prêt à voir vos dossiers dans cette interface ?<small>Votre espace se crée en quelques minutes.</small></p>
-@if ($urlInscription)<x-bouton :href="$urlInscription" taille="petit">Créer mon espace</x-bouton>@endif
+<p>Votre prochain dossier peut commencer ici.<small>Créez votre espace solo en quelques minutes, sans carte bancaire.</small></p>
+@if ($urlInscription)<x-bouton :href="$urlInscription" taille="petit">Je crée mon espace</x-bouton>@endif
 </div>
 </section>
 <dialog class="lb" id="lb" aria-label="Aperçu agrandi">
@@ -742,46 +759,40 @@ section[id]{scroll-margin-top:86px}
 <section class="vt vt-section" id="modules">
 <div class="vt-entete">
 <div>
-<p class="vt-eyebrow" data-r>Les modules</p>
-<h2 data-r>Huit modules, une seule base de données.</h2>
-<p class="vt-intro" data-r>Chaque module partage les mêmes dossiers, clients et documents : rien n’est saisi deux fois.</p>
+<p class="vt-eyebrow" data-r>Tout votre transit, au même endroit</p>
+<h2 data-r>Du dossier à la facture, gardez le fil.</h2>
+<p class="vt-intro" data-r>Retrouvez l’essentiel pour faire avancer vos dossiers, suivre vos coûts et tenir votre équipe au courant.</p>
 </div>
 <span class="vt-index">04 / 07</span>
 </div>
 <div class="mod">
 <div class="mod-famille" data-r>
 <h3>Suivre</h3>
-<p>Le dossier, son avancement, ses conteneurs</p>
+<p>Sachez toujours où en est la marchandise.</p>
 <ul>
-<li><b>Dossiers</b><span>Recherche par référence, client, B/L ou conteneur, archivage</span></li>
-<li><b>Jalons et documents</b><span>9 étapes datées, pièces exigées selon le régime, validation</span></li>
-<li><b>Conteneurs et franchise</b><span>Statut, fin de franchise, rappels J-2, J-1 et J0</span></li>
+<li><b>Dossiers</b><span>Retrouvez un dossier par client, référence ou conteneur.</span></li>
+<li><b>Étapes et documents</b><span>Voyez ce qui est fait et ce qu’il reste à fournir.</span></li>
+<li><b>Conteneurs</b><span>Gardez les dates de franchise et alertes en vue.</span></li>
 </ul>
 </div>
 <div class="mod-famille" data-r style="--d:1">
 <h3>Facturer</h3>
-<p>Les coûts, les factures et la relation client</p>
+<p>Reliez les dépenses au travail réalisé.</p>
 <ul>
-<li><b>Coûts et marge</b><span>Débours et frais saisis par dossier, marge prévue puis réelle</span></li>
-<li><b>Facturation</b><span>Lignes multiples, paiements partiels, solde, version imprimable</span></li>
-<li><b>Clients et portail</b><span>Fiches, solde dû, accès en lecture seule, suivi par code</span></li>
+<li><b>Débours et marge</b><span>Suivez les coûts et la marge de chaque dossier.</span></li>
+<li><b>Factures</b><span>Gérez acomptes, règlements et soldes à venir.</span></li>
+<li><b>Suivi client</b><span>Partagez l’avancement avec un simple code.</span></li>
 </ul>
 </div>
 <div class="mod-famille" data-r style="--d:2">
 <h3>Piloter</h3>
-<p>L’agence, les chiffres et les accès</p>
+<p>Gardez une vue claire sur votre agence.</p>
 <ul>
-<li><b>Tableau de bord</b><span>Chiffre d’affaires, volume, marge et prochaines échéances</span></li>
-<li><b>Exports et journal</b><span>CSV lisibles dans Excel, historique d’activité de l’équipe</span></li>
-<li><b>Équipe et paramètres</b><span>Rôles, permissions, workflow des jalons, alertes de l’agence</span></li>
+<li><b>Vue d’ensemble</b><span>Activité, marge et prochaines échéances.</span></li>
+<li><b>Équipe</b><span>Chacun retrouve les accès utiles à son rôle.</span></li>
+<li><b>Historique et exports</b><span>Retrouvez les actions et exportez vos données.</span></li>
 </ul>
 </div>
-</div>
-<div class="chiffres">
-<div data-r><strong>9</strong><span>jalons suivis par dossier</span></div>
-<div data-r style="--d:1"><strong>3</strong><span>rappels de franchise : J-2, J-1, J0</span></div>
-<div data-r style="--d:2"><strong>1</strong><span>code de suivi par dossier, sans compte</span></div>
-<div data-r style="--d:3"><strong>1 fiche</strong><span>pour tout le dossier : pièces, conteneurs, coûts, facture</span></div>
 </div>
 </section>
 
@@ -818,10 +829,10 @@ section[id]{scroll-margin-top:86px}
 <div class="offres">
 <article class="offre" data-r>
 <h3>Transitaire solo</h3>
-<p class="pour">Vous travaillez seul</p>
+<p class="pour">Indépendant · Opérationnel le jour même, sans carte bancaire</p>
 <ul>
 <li>Votre espace créé en quelques minutes</li>
-<li>Dossiers, conteneurs, coûts et facturation</li>
+<li>Dossiers, conteneurs, débours, marge et factures PDF</li>
 <li>Suivi client par code, sans compte</li>
 <li>Exports CSV et journal d’activité</li>
 </ul>
@@ -830,12 +841,11 @@ section[id]{scroll-margin-top:86px}
 </article>
 <article class="offre offre--agence" data-r style="--d:1">
 <h3>Agence de transit</h3>
-<p class="pour">Vous avez une équipe</p>
+<p class="pour">Équipe multi-rôles · Instance dédiée &amp; paramétrage à Lomé</p>
 <ul>
-<li>Rôles, permissions et invitations par e-mail</li>
-<li>Portail client en lecture seule</li>
+<li>Rôles (Admin, Transitaire, Comptable), permissions et invitations par e-mail</li>
 <li>Installation accompagnée par l’équipe Jalon</li>
-<li>Facturation et workflow à vos règles</li>
+<li>Facturation et workflow adaptés à vos régimes</li>
 </ul>
 <div class="cta">@if ($urlDemo)<a href="{{ $urlDemo }}" class="btn btn-encre">Demander une démo</a>@endif</div>
 <p class="cta-lien">@if ($urlInscriptionAgence)<a href="{{ $urlInscriptionAgence }}">Ou demander un espace agence</a>@endif</p>
@@ -904,11 +914,11 @@ section[id]{scroll-margin-top:86px}
 
 <section class="vt" style="padding-top:8px">
 <div class="vt-final" data-r>
-<h2>Ce soir, sachez où en est chaque dossier.</h2>
-<p>Créez votre espace en quelques minutes, sans carte bancaire.</p>
+<h2>Faites de votre prochain dossier le premier dossier suivi dans Jalon.</h2>
+<p>Commencez en solo en quelques minutes, ou découvrez avec nous le paramétrage adapté à votre agence.</p>
 <div class="vt-actions">
-@if ($urlInscription)<x-bouton :href="$urlInscription">Je suis solo : créer mon espace</x-bouton>@endif
-@if ($urlParler)<a href="{{ $urlParler }}" class="btn btn-encre"@if ($demoExterne) target="_blank" rel="noopener"@endif>Parler à Samuel</a>@endif
+@if ($urlInscription)<x-bouton :href="$urlInscription">Créer mon espace solo</x-bouton>@endif
+@if ($urlParler)<a href="{{ $urlParler }}" class="btn btn-encre"@if ($demoExterne) target="_blank" rel="noopener"@endif>Parler à l’équipe Jalon</a>@endif
 </div>
 </div>
 </section>

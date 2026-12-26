@@ -235,25 +235,28 @@ class FactureController extends Controller
             'date_paiement.required' => 'Renseignez la date du règlement.',
         ]);
 
-        $facture->loadSum('paiements', 'montant');
-        $restant = max(0, $facture->total - (float) ($facture->paiements_sum_montant ?? 0));
+        DB::transaction(function () use ($facture, $donnees, $request, $service) {
+            $factureVerrouillee = Facture::whereKey($facture->getKey())->lockForUpdate()->firstOrFail();
+            $paye = (float) $factureVerrouillee->paiements()->sum('montant');
+            $restant = max(0, $factureVerrouillee->total - $paye);
 
-        if ((float) $donnees['montant'] > $restant + 0.5) {
-            return back()
-                ->withInput()
-                ->withErrors(['montant' => 'Le montant dépasse le solde restant de '.Format::nombre($restant).' FCFA.']);
-        }
+            if ((float) $donnees['montant'] > $restant + 0.5) {
+                throw ValidationException::withMessages([
+                    'montant' => 'Le montant dépasse le solde restant de '.Format::nombre($restant).' FCFA.',
+                ]);
+            }
 
-        Paiement::create([
-            'facture_id' => $facture->id,
-            'montant' => $donnees['montant'],
-            'mode' => $donnees['mode'],
-            'date_paiement' => $donnees['date_paiement'],
-            'reference' => $donnees['reference'] ?? null,
-            'enregistre_par' => $request->user()->id,
-        ]);
+            Paiement::create([
+                'facture_id' => $factureVerrouillee->id,
+                'montant' => $donnees['montant'],
+                'mode' => $donnees['mode'],
+                'date_paiement' => $donnees['date_paiement'],
+                'reference' => $donnees['reference'] ?? null,
+                'enregistre_par' => $request->user()->id,
+            ]);
 
-        $service->rafraichirStatut($facture->fresh(['lignes', 'paiements']));
+            $service->rafraichirStatut($factureVerrouillee->fresh(['lignes', 'paiements']));
+        });
 
         $journal->enregistrer(
             'Paiement reçu',
@@ -292,7 +295,7 @@ class FactureController extends Controller
     private function autoriser(Request $request): void
     {
         abort_unless(
-            $request->user()->peutFacturer() || $request->user()->permission('facturer'),
+            $request->user()->permission('facturer'),
             403,
             'Accès réservé à la facturation.',
         );

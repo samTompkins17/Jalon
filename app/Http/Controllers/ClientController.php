@@ -113,6 +113,7 @@ class ClientController extends Controller
         $this->autoriser($request);
 
         $donnees = $this->valider($request);
+        unset($donnees['inviter']);
 
         $client = Client::create([
             ...$donnees,
@@ -172,6 +173,10 @@ class ClientController extends Controller
         $this->verifierAgence($request, $client);
 
         $nom = $client->nom;
+        $client->utilisateur?->forceFill([
+            'statut_activation' => StatutActivation::Expire,
+        ])->save();
+        $client->invitations()->whereNull('accepted_at')->delete();
         $client->delete();
 
         $journal->enregistrer('Archivage client', 'Client '.$nom.' archivé.', null, $request->user());
@@ -202,24 +207,45 @@ class ClientController extends Controller
 
     private function valider(Request $request, ?Client $client = null): array
     {
-        return $request->validate([
+        $email = $request->input('email');
+        if (is_string($email)) {
+            $request->merge(['email' => mb_strtolower(trim($email))]);
+        }
+
+        $emailRules = [
+            Rule::requiredIf($request->routeIs('clients.store') && $request->boolean('inviter')),
+            'nullable',
+            'email',
+            'max:150',
+        ];
+
+        if ($request->routeIs('clients.store') && $request->boolean('inviter')) {
+            $emailRules[] = Rule::unique('users', 'email');
+        }
+
+        $regles = [
             'type' => ['required', Rule::in(['entreprise', 'particulier'])],
             'nom' => ['required', 'string', 'max:150'],
-            'contact_nom' => ['required', 'string', 'max:120'],
+            'contact_nom' => ['nullable', 'string', 'max:120'],
             'fonction' => ['nullable', 'string', 'max:100'],
-            'telephone' => ['required', 'string', 'max:40'],
+            'telephone' => ['nullable', 'string', 'max:40'],
             'whatsapp' => ['nullable', 'string', 'max:40'],
-            'email' => ['required', 'email', 'max:150'],
+            'email' => $emailRules,
             'ville' => ['nullable', 'string', 'max:80'],
             'adresse' => ['nullable', 'string', 'max:180'],
             'notes' => ['nullable', 'string', 'max:2000'],
-        ], [
+        ];
+
+        if ($request->routeIs('clients.store')) {
+            $regles['inviter'] = ['nullable', 'boolean'];
+        }
+
+        return $request->validate($regles, [
             'type.required' => 'Choisissez le type de client.',
             'nom.required' => 'Renseignez le nom ou la raison sociale.',
-            'contact_nom.required' => 'Renseignez le contact principal.',
-            'telephone.required' => 'Renseignez un numéro de téléphone.',
-            'email.required' => 'Renseignez une adresse e-mail.',
+            'email.required' => 'Renseignez un e-mail pour envoyer l’invitation au portail.',
             'email.email' => 'Cette adresse e-mail n\'est pas valide.',
+            'email.unique' => 'Cette adresse e-mail est déjà utilisée par un compte Jalon.',
         ]);
     }
 
