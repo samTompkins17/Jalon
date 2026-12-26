@@ -44,17 +44,38 @@ class DashboardController extends Controller
             ->map(fn (int $retour) => now()->startOfMonth()->subMonths($retour));
 
         $labelsMois = $mois->map(fn (Carbon $date) => Str::ucfirst($date->translatedFormat('M')))->all();
+        $premierMois = $mois->first()->copy()->startOfMonth();
+        $dernierMois = $mois->last()->copy()->endOfMonth();
+        $clesMois = $mois->map(fn (Carbon $date) => $date->format('Y-m'))->all();
 
-        $dossiersParMois = $mois->map(fn (Carbon $date) => Dossier::where('agence_id', $agenceId)
-            ->whereBetween('created_at', [$date->copy()->startOfMonth(), $date->copy()->endOfMonth()])
-            ->count())->all();
+        $dossiersParMoisRegroupes = Dossier::query()
+            ->where('agence_id', $agenceId)
+            ->whereBetween('created_at', [$premierMois, $dernierMois])
+            ->selectRaw("DATE_FORMAT(created_at, '%Y-%m') as mois, COUNT(*) as total")
+            ->groupBy('mois')
+            ->pluck('total', 'mois');
 
-        $caParMois = $mois->map(fn (Carbon $date) => round($this->chiffreAffaires($agenceId, $date->copy()->startOfMonth(), $date->copy()->endOfMonth()) / 1_000_000, 2))->all();
+        $dossiersParMois = collect($clesMois)
+            ->map(fn (string $cle) => (int) ($dossiersParMoisRegroupes[$cle] ?? 0))
+            ->all();
 
-        $coutsParMois = $mois->map(fn (Carbon $date) => Cout::whereHas('dossier', fn ($requete) => $requete->where('agence_id', $agenceId))
-            ->where('categorie', '!=', 'caution')
-            ->whereBetween('date', [$date->copy()->startOfMonth()->toDateString(), $date->copy()->endOfMonth()->toDateString()])
-            ->sum('montant'))->all();
+        $barresCa12 = $this->chiffreAffairesParMois($agenceId, 12);
+        $caParMois = collect(array_slice($barresCa12, -6))
+            ->map(fn (float $ca) => round($ca / 1_000_000, 2))
+            ->all();
+
+        $coutsParMoisRegroupes = Cout::query()
+            ->join('dossiers', 'dossiers.id', '=', 'couts.dossier_id')
+            ->where('dossiers.agence_id', $agenceId)
+            ->where('couts.categorie', '!=', 'caution')
+            ->whereBetween('couts.date', [$premierMois->toDateString(), $dernierMois->toDateString()])
+            ->selectRaw("DATE_FORMAT(couts.date, '%Y-%m') as mois, SUM(couts.montant) as total")
+            ->groupBy('mois')
+            ->pluck('total', 'mois');
+
+        $coutsParMois = collect($clesMois)
+            ->map(fn (string $cle) => (float) ($coutsParMoisRegroupes[$cle] ?? 0))
+            ->all();
 
         $margeParMois = collect($caParMois)
             ->map(fn (float $ca, int $index) => round($ca - ($coutsParMois[$index] / 1_000_000), 2))
@@ -67,7 +88,7 @@ class DashboardController extends Controller
             'caPeriode' => $caPeriode,
             'variation' => $variation,
             'statsKpi' => $this->statsKpi($agenceId),
-            'barresCa12' => $this->chiffreAffairesParMois($agenceId, 12),
+            'barresCa12' => $barresCa12,
             'labelsMois' => $labelsMois,
             'dossiersParMois' => $dossiersParMois,
             'caParMois' => $caParMois,

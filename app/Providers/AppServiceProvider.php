@@ -6,6 +6,7 @@ use App\Models\Alerte;
 use App\Models\Conteneur;
 use App\Models\Dossier;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -35,13 +36,19 @@ class AppServiceProvider extends ServiceProvider
             }
 
             $agenceId = $utilisateur->agence_id;
+            $compteurs = DB::query()
+                ->selectSub(Dossier::query()->where('agence_id', $agenceId)->selectRaw('COUNT(*)'), 'dossiers')
+                ->selectSub(Alerte::query()->where('agence_id', $agenceId)->where('lue', false)->selectRaw('COUNT(*)'), 'alertes')
+                ->selectSub(Conteneur::query()
+                    ->where('statut', 'au_port')
+                    ->whereHas('dossier', fn ($requete) => $requete->where('agence_id', $agenceId))
+                    ->selectRaw('COUNT(*)'), 'conteneurs')
+                ->first();
 
             $vue->with('compteurs', [
-                'dossiers' => Dossier::where('agence_id', $agenceId)->count(),
-                'alertes' => Alerte::where('agence_id', $agenceId)->where('lue', false)->count(),
-                'conteneurs' => Conteneur::whereHas('dossier', fn ($requete) => $requete->where('agence_id', $agenceId))
-                    ->where('statut', 'au_port')
-                    ->count(),
+                'dossiers' => (int) $compteurs->dossiers,
+                'alertes' => (int) $compteurs->alertes,
+                'conteneurs' => (int) $compteurs->conteneurs,
             ]);
         });
     }
