@@ -39,8 +39,12 @@ class DossierController extends Controller
 
         $requete = Dossier::query()
             ->visiblePour($utilisateur)
-            ->with(['client', 'transitaire', 'conteneurs', 'factures'])
-            ->withCount('factures');
+            ->with(['client', 'transitaire', 'conteneurs'])
+            ->withCount('factures')
+            ->withSum('factures', 'total')
+            ->withSum([
+                'couts as couts_hors_caution_sum_montant' => fn ($couts) => $couts->where('categorie', '!=', 'caution'),
+            ], 'montant');
 
         if ($recherche !== '') {
             $requete->where(function ($sous) use ($recherche) {

@@ -153,6 +153,10 @@ class Dossier extends Model
     /** Total des coûts réellement saisis. */
     public function getTotalCoutsAttribute(): float
     {
+        if (array_key_exists('couts_hors_caution_sum_montant', $this->attributes)) {
+            return (float) $this->attributes['couts_hors_caution_sum_montant'];
+        }
+
         return (float) $this->couts()->where('categorie', '!=', 'caution')->sum('montant');
     }
 
