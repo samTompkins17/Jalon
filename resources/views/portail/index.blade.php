@@ -33,7 +33,7 @@
 
                 <p class="etape">
                     @if ($livre)
-                        Livré
+                        Livré et vide restitué
                     @else
                         Étape {{ $dossier->jalon_actuel }} sur 9 · {{ $dossier->jalon_nom }}
                     @endif

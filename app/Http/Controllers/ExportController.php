@@ -109,13 +109,15 @@ class ExportController extends Controller
             ->latest('date_ouverture')
             ->get();
 
-        $entetes = ['Référence', 'Client', 'Régime', 'Jalon', 'État', 'Ouvert le', 'Responsable', 'Conteneurs', 'Marge (FCFA)'];
+        $entetes = ['Référence', 'Client', 'Régime', 'Jalon actuel', 'Prochaine étape', 'Condition de passage', 'État', 'Ouvert le', 'Responsable', 'Conteneurs', 'Marge (FCFA)'];
 
         $lignes = $dossiers->map(fn (Dossier $dossier) => [
             $dossier->reference,
             $dossier->client?->nom,
             $dossier->regime?->nom,
-            $dossier->jalon_actuel.' / 9',
+            $dossier->jalon_actuel.' / 9 · '.$dossier->jalon_nom,
+            $dossier->jalon_suivant?->nom,
+            $dossier->jalon_suivant?->condition_passage,
             $dossier->etat_label,
             $dossier->date_ouverture?->format('d/m/Y'),
             $dossier->transitaire?->nom,

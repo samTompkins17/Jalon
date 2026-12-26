@@ -102,9 +102,29 @@ class Dossier extends Model
         return JalonConfig::tous();
     }
 
+    public function jalonPourOrdre(int $ordre): ?JalonConfig
+    {
+        $jalon = self::jalons()->firstWhere('ordre', $ordre);
+
+        if ($jalon === null || $ordre !== 7 || $this->regime?->code !== 'T1') {
+            return $jalon;
+        }
+
+        $jalon = clone $jalon;
+        $jalon->nom = 'Droits / caution transit';
+        $jalon->condition_passage = 'Droits acquittés ou caution de transit constituée et validée pour le régime T1.';
+
+        return $jalon;
+    }
+
+    public function jalonsPourDossier(): Collection
+    {
+        return self::jalons()->map(fn (JalonConfig $jalon) => $this->jalonPourOrdre($jalon->ordre));
+    }
+
     public function getJalonAttribute(): ?JalonConfig
     {
-        return self::jalons()->firstWhere('ordre', $this->jalon_actuel);
+        return $this->jalonPourOrdre($this->jalon_actuel);
     }
 
     public function getJalonNomAttribute(): string
@@ -114,7 +134,7 @@ class Dossier extends Model
 
     public function getJalonSuivantAttribute(): ?JalonConfig
     {
-        return self::jalons()->firstWhere('ordre', $this->jalon_actuel + 1);
+        return $this->jalonPourOrdre($this->jalon_actuel + 1);
     }
 
     public function getProgressionAttribute(): string
@@ -173,7 +193,7 @@ class Dossier extends Model
     {
         return match ($this->etat) {
             'brouillon' => 'Brouillon',
-            'livre' => 'Livré',
+            'livre' => 'Livré et vide restitué',
             'en_retard' => 'En retard',
             default => 'En cours',
         };

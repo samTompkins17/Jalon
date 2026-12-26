@@ -19,7 +19,7 @@
             <h1 class="portail-titre" style="margin-top:0">{{ $dossier->reference }}</h1>
             <p class="mt-1 text-[13px]" style="color: var(--c-brand)">
                 @if ($termine)
-                    Livré
+                    Livré et vide restitué
                 @else
                     Étape {{ $dossier->jalon_actuel }} sur 9 · {{ $dossier->jalon_nom }}
                 @endif
@@ -48,6 +48,7 @@
         <p class="etape">
             @if ($dossier->jalon_suivant)
                 Dernière étape restante : {{ $dossier->jalon_suivant->nom }}.
+                {{ $dossier->jalon_suivant->condition_passage }}
             @else
                 Toutes les étapes sont terminées.
             @endif
@@ -59,21 +60,11 @@
         <h3 class="portail-jalons-titre">Avancement du dossier</h3>
         <ol class="portail-jalons-liste">
             @php
-                $jalons = [
-                    'Dossier créé',
-                    'Documents transmis',
-                    'ECTN / BESC',
-                    'Manifeste déposé',
-                    'Déclaration soumise',
-                    'Inspection',
-                    'Droits à payer',
-                    'Bon à enlever',
-                    'Marchandise livrée',
-                ];
+                $jalons = $dossier->jalonsPourDossier();
             @endphp
-            @foreach ($jalons as $index => $jalonNom)
+            @foreach ($jalons as $jalon)
                 @php
-                    $numero = $index + 1;
+                    $numero = $jalon->ordre;
                     $etat = 'avenir';
                     if ($numero < $dossier->jalon_actuel) {
                         $etat = 'termine';
@@ -83,7 +74,7 @@
                 @endphp
                 <li class="portail-jalon portail-jalon--{{ $etat }}">
                     <span class="portail-jalon-num">0{{ $numero }}</span>
-                    <span class="portail-jalon-nom">{{ $jalonNom }}</span>
+                    <span class="portail-jalon-nom">{{ $jalon->nom }}</span>
                 </li>
             @endforeach
         </ol>

@@ -4,7 +4,6 @@
     $conteneurCritique = $dossier->conteneurCritique();
     $jours = $conteneurUrgent?->jours_restants;
     $typeConteneur = $dossier->conteneurs->first()?->type ?? 'conteneur';
-    $courtes = [1 => 'Créé', 2 => 'Docs', 3 => 'ECTN', 4 => 'Manif.', 5 => 'Décl.', 6 => 'Insp.', 7 => 'Droits', 8 => 'BAE', 9 => 'Livré'];
     $lienSuivi = route('suivi', ['code' => $dossier->code_suivi]);
     $numeroWhatsApp = preg_replace('/\D+/', '', (string) $dossier->client?->whatsapp);
     $nomDestinataire = $dossier->client?->contact_nom ?: $dossier->client?->nom ?: 'Bonjour';
@@ -72,7 +71,7 @@
                         Passer au jalon {{ $dossier->jalon_actuel + 1 }}
                     </x-bouton>
                 @else
-                    <x-badge variante="vert">Dossier livré</x-badge>
+                    <x-badge variante="vert">Livré et vide restitué</x-badge>
                 @endif
             </x-slot:actions>
 
@@ -91,7 +90,7 @@
                                 {{ $jalon->ordre }}
                             @endif
                         </span>
-                        <span class="nom">{{ $courtes[$jalon->ordre] ?? $jalon->nom }}</span>
+                        <span class="nom">{{ $jalon->nom }}</span>
                     </div>
                 @endforeach
             </div>

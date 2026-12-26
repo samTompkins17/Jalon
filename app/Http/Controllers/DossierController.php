@@ -10,7 +10,6 @@ use App\Models\Cout;
 use App\Models\Document;
 use App\Models\Dossier;
 use App\Models\HistoriqueStatut;
-use App\Models\JalonConfig;
 use App\Models\ParametreAgence;
 use App\Models\Regime;
 use App\Models\User;
@@ -196,7 +195,7 @@ class DossierController extends Controller
             'onglet' => $onglet,
             'documentsRequis' => $documentsRequis,
             'documentsValides' => $documentsValides,
-            'jalons' => JalonConfig::tous(),
+            'jalons' => $dossier->jalonsPourDossier(),
             'jalonSuivant' => $dossier->jalon_suivant,
             'terminauxFranchise' => ParametreAgence::valeur($dossier->agence_id, 'franchise_terminaux', ['PIA import' => 25]),
         ]);
@@ -280,7 +279,7 @@ class DossierController extends Controller
             abort_if($dossierVerrouille->jalon_actuel >= 9, 422, 'Le dossier est déjà au dernier jalon.');
 
             $nouveau = $dossierVerrouille->jalon_actuel + 1;
-            $configuration = JalonConfig::tous()->firstWhere('ordre', $nouveau);
+            $configuration = $dossierVerrouille->jalonPourOrdre($nouveau);
 
             HistoriqueStatut::create([
                 'dossier_id' => $dossierVerrouille->id,

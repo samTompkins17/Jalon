@@ -24,7 +24,7 @@
                     <label class="filtre">
                         <span class="filtre-label">État :</span>
                         <select name="etat" data-envoi-auto>
-                            @foreach (['tous' => 'Tous les états', 'en_cours' => 'En cours', 'en_retard' => 'En retard', 'livre' => 'Livré', 'brouillon' => 'Brouillon'] as $valeur => $libelle)
+                            @foreach (['tous' => 'Tous les états', 'en_cours' => 'En cours', 'en_retard' => 'En retard', 'livre' => 'Livré et vide restitué', 'brouillon' => 'Brouillon'] as $valeur => $libelle)
                                 <option value="{{ $valeur }}" @selected((string) $etat === (string) $valeur)>{{ $libelle }}</option>
                             @endforeach
                         </select>

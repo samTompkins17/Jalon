@@ -528,7 +528,7 @@ section[id]{scroll-margin-top:86px}
 </div>
 <ol class="vt-jalons" id="carteJalons">
 @php
-  $heroJalons = ['Dossier créé','Documents transmis','ECTN / BESC','Manifeste déposé','Déclaration soumise','Inspection','Droits à payer','Bon à enlever','Marchandise livrée'];
+  $heroJalons = ['Dossier créé','Documents reçus','ECTN / BESC','Manifeste déposé','Déclaration soumise','Contrôle douanier','Droits acquittés','Bon à enlever (BAE)','Livré et vide restitué'];
 @endphp
 @foreach ($heroJalons as $i => $jLibelle)
 <li class="@if ($i < 5) fait @elseif ($i === 5) actuel @endif" @if ($i === 5) aria-current="step" @endif>
@@ -655,11 +655,11 @@ section[id]{scroll-margin-top:86px}
 <p>Le passage de jalon se fait en un clic, avec sa condition remplie et son commentaire. La franchise de chaque conteneur est recalculée au même moment.</p>
 </div>
 <div class="jour-carte" data-r style="--d:1">
-<div class="tete"><strong>Jalon 6 · Inspection</strong><span>Validé à 14:31</span></div>
+<div class="tete"><strong>Jalon 6 · Contrôle douanier</strong><span>Validé à 14:31</span></div>
 <ul class="jour-lignes">
 <li><span class="pt pt--ok"></span>Déclaration soumise<span class="fin">hier</span></li>
-<li><span class="pt pt--ok"></span>Inspection<span class="fin">aujourd’hui</span></li>
-<li><span class="pt pt--vide"></span>Droits à payer<span class="fin">à venir</span></li>
+<li><span class="pt pt--ok"></span>Contrôle douanier<span class="fin">aujourd’hui</span></li>
+<li><span class="pt pt--vide"></span>Droits acquittés<span class="fin">à venir</span></li>
 </ul>
 <div class="jour-bas"><span>Franchise conteneur</span><span>J-2</span></div>
 <p class="vt-note">Exemple d’illustration, données fictives.</p>

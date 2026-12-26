@@ -11,6 +11,7 @@ use App\Models\Conteneur;
 use App\Models\Document;
 use App\Models\Dossier;
 use App\Models\Facture;
+use App\Models\JalonConfig;
 use App\Models\Regime;
 use App\Models\RegimeFranchise;
 use App\Models\ParametreAgence;
@@ -26,6 +27,86 @@ use Tests\TestCase;
 class CorrectionsAccesEtCoutsTest extends TestCase
 {
     use DatabaseTransactions;
+
+    protected function tearDown(): void
+    {
+        JalonConfig::oublierCache();
+        parent::tearDown();
+    }
+
+    public function test_un_jalon_t1_affiche_le_libelle_et_la_condition_de_transit_sans_modifier_les_autres_regimes(): void
+    {
+        $this->initialiserJalons();
+        [, $dossier] = $this->preparer();
+        $dossier->regime()->update(['code' => 'T1']);
+        $dossier->forceFill(['jalon_actuel' => 6])->save();
+        $dossier->refresh();
+
+        $this->assertSame([
+            'Dossier créé', 'Documents reçus', 'ECTN / BESC', 'Manifeste déposé',
+            'Déclaration soumise', 'Contrôle douanier', 'Droits acquittés',
+            'Bon à enlever (BAE)', 'Livré et vide restitué',
+        ], array_column(JalonConfig::valeursParDefaut(), 'nom'));
+        $this->assertSame('Droits / caution transit', $dossier->jalon_suivant->nom);
+        $this->assertStringContainsString('caution de transit constituée', $dossier->jalon_suivant->condition_passage);
+        $this->assertSame('Droits acquittés', JalonConfig::valeursParDefaut()[7]['nom']);
+
+        $dossier->regime()->update(['code' => 'C100']);
+        $dossier->refresh();
+
+        $this->assertSame('Droits acquittés', $dossier->jalon_suivant->nom);
+        $this->assertSame('Droits et taxes liquidés et acquittés à la recette des douanes.', $dossier->jalon_suivant->condition_passage);
+    }
+
+    public function test_le_portail_public_affiche_le_jalon_t1_et_sa_condition(): void
+    {
+        $this->initialiserJalons();
+        [$transitaire, $dossier] = $this->preparer();
+        $dossier->regime()->update(['code' => 'T1']);
+        $dossier->forceFill(['jalon_actuel' => 6])->save();
+
+        $this->get(route('suivi', ['code' => $dossier->code_suivi]))
+            ->assertOk()
+            ->assertSee('Droits / caution transit')
+            ->assertSee('Droits acquittés ou caution de transit constituée et validée pour le régime T1.');
+
+        $this->actingAs($transitaire)
+            ->get(route('dossiers.show', $dossier))
+            ->assertOk()
+            ->assertSee('Droits / caution transit')
+            ->assertSee('Droits acquittés ou caution de transit constituée et validée pour le régime T1.');
+    }
+
+    public function test_export_dossiers_affiche_le_jalon_suivant_et_sa_condition_t1(): void
+    {
+        $this->initialiserJalons();
+        [, $dossier] = $this->preparer();
+        $dossier->regime()->update(['code' => 'T1']);
+        $dossier->forceFill(['jalon_actuel' => 6, 'date_ouverture' => today()])->save();
+        $comptable = $this->utilisateur($dossier->agence, RoleUtilisateur::Comptable, 'comptable-export-'.Str::random(8));
+
+        $reponse = $this->actingAs($comptable)
+            ->get(route('exports.csv', ['type' => 'dossiers', 'periode' => 'tout']))
+            ->assertOk();
+
+        $this->assertStringContainsString('Droits / caution transit', $reponse->streamedContent());
+        $this->assertStringContainsString('Droits acquittés ou caution de transit constituée et validée pour le régime T1.', $reponse->streamedContent());
+    }
+
+    public function test_la_migration_renomme_seulement_les_libelles_par_defaut(): void
+    {
+        $this->initialiserJalons();
+        JalonConfig::updateOrCreate(['ordre' => 2], ['nom' => 'Documents transmis', 'condition_passage' => 'Pièces reçues']);
+        JalonConfig::updateOrCreate(['ordre' => 6], ['nom' => 'Contrôle local', 'condition_passage' => 'Condition personnalisée']);
+        JalonConfig::tous();
+
+        $migration = require dirname(__DIR__, 2).'/database/migrations/2026_12_26_000005_rename_default_jalon_labels.php';
+        $migration->up();
+
+        $this->assertSame('Documents reçus', JalonConfig::where('ordre', 2)->value('nom'));
+        $this->assertSame('Contrôle local', JalonConfig::where('ordre', 6)->value('nom'));
+        $this->assertSame('Documents reçus', JalonConfig::tous()->firstWhere('ordre', 2)->nom);
+    }
 
     public function test_un_client_ne_peut_pas_ouvrir_l_espace_interne(): void
     {
@@ -321,6 +402,19 @@ class CorrectionsAccesEtCoutsTest extends TestCase
         $compteClient = $this->utilisateur($agence, RoleUtilisateur::Client, 'c-'.$suffixe, $client->id);
 
         return [$transitaire, $dossier, $compteClient];
+    }
+
+    private function initialiserJalons(): void
+    {
+        foreach (JalonConfig::valeursParDefaut() as $ordre => $jalon) {
+            JalonConfig::firstOrCreate(['ordre' => $ordre], [
+                'nom' => $jalon['nom'],
+                'condition_passage' => $jalon['condition'],
+                'visible_client' => true,
+            ]);
+        }
+
+        JalonConfig::oublierCache();
     }
 
     private function utilisateur(Agence $agence, RoleUtilisateur $role, string $identifiant, ?int $clientId = null): User

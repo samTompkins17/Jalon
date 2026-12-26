@@ -9,7 +9,6 @@ use App\Models\Cout;
 use App\Models\Document;
 use App\Models\Dossier;
 use App\Models\HistoriqueStatut;
-use App\Models\JalonConfig;
 use App\Models\Regime;
 use App\Models\User;
 use App\Services\FranchiseService;
@@ -139,7 +138,7 @@ class DossierSeeder extends Seeder
                 'action' => $jalon === 1 ? 'creation' : 'avance',
                 'commentaire' => $jalon === 1
                     ? 'Création du dossier et enregistrement du client.'
-                    : 'Passage au jalon '.$jalon.' : '.JalonConfig::tous()->firstWhere('ordre', $jalon)?->nom,
+                    : 'Passage au jalon '.$jalon.' : '.$dossier->jalonPourOrdre($jalon)?->nom,
                 'date_passage' => $date->toDateString(),
             ]);
             $entree->forceFill(['created_at' => $date, 'updated_at' => $date])->saveQuietly();
