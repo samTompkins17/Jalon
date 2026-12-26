@@ -1,6 +1,6 @@
 @php
     $peutSaisir = auth()->user()->permission('saisir_couts') || auth()->user()->estAdministrateur();
-    $totalCouts = $dossier->couts->sum('montant');
+    $totalCouts = $dossier->couts->where('categorie.value', '!=', 'caution')->sum('montant');
     $facture = $dossier->factures->sum('total');
 @endphp
 

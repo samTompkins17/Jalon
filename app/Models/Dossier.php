@@ -133,7 +133,7 @@ class Dossier extends Model
     /** Total des coûts réellement saisis. */
     public function getTotalCoutsAttribute(): float
     {
-        return (float) ($this->couts_sum_montant ?? $this->couts()->sum('montant'));
+        return (float) $this->couts()->where('categorie', '!=', 'caution')->sum('montant');
     }
 
     /** Marge réelle = facturé − coûts saisis. */

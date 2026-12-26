@@ -52,6 +52,7 @@ class DashboardController extends Controller
         $caParMois = $mois->map(fn (Carbon $date) => round($this->chiffreAffaires($agenceId, $date->copy()->startOfMonth(), $date->copy()->endOfMonth()) / 1_000_000, 2))->all();
 
         $coutsParMois = $mois->map(fn (Carbon $date) => Cout::whereHas('dossier', fn ($requete) => $requete->where('agence_id', $agenceId))
+            ->where('categorie', '!=', 'caution')
             ->whereBetween('date', [$date->copy()->startOfMonth()->toDateString(), $date->copy()->endOfMonth()->toDateString()])
             ->sum('montant'))->all();
 

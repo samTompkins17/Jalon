@@ -95,6 +95,31 @@ class CorrectionsAccesEtCoutsTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_les_debours_sont_acceptes_et_la_caution_est_exclue_de_la_marge(): void
+    {
+        [$transitaire, $dossier] = $this->preparer();
+        $dossier->factures()->create([
+            'agence_id' => $dossier->agence_id,
+            'reference' => 'FAC-TEST-'.Str::upper(Str::random(5)),
+            'date_facture' => today(),
+            'sous_total' => 100000,
+            'tva_taux' => 0,
+            'tva_montant' => 0,
+            'total' => 100000,
+        ]);
+
+        foreach ([['debours', 12000], ['caution', 30000]] as [$categorie, $montant]) {
+            $this->actingAs($transitaire)->post(route('dossiers.couts.store', $dossier), [
+                'libelle' => 'Coût de test',
+                'categorie' => $categorie,
+                'montant' => $montant,
+                'date' => today()->toDateString(),
+            ])->assertSessionHasNoErrors();
+        }
+
+        $this->assertSame(88000.0, $dossier->fresh()->marge_reelle);
+    }
+
     /** @return array{0: User, 1: Dossier, 2: User} */
     private function preparer(): array
     {

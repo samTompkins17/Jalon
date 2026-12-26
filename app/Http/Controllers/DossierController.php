@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\StatutConteneur;
+use App\Enums\CategorieCout;
 use App\Models\Client;
 use App\Models\Conteneur;
 use App\Models\Cout;
@@ -466,7 +467,7 @@ class DossierController extends Controller
 
         $donnees = $request->validate([
             'libelle' => ['required', 'string', 'max:120'],
-            'categorie' => ['required', Rule::in(['transit', 'douane', 'manutention', 'transport', 'divers'])],
+            'categorie' => ['required', Rule::enum(CategorieCout::class)],
             'montant' => ['required', 'numeric', 'min:0', 'max:999999999'],
             'date' => ['required', 'date'],
             'fournisseur' => ['nullable', 'string', 'max:120'],
