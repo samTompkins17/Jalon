@@ -424,7 +424,7 @@ class DossierController extends Controller
         $this->autoriser($request, 'modifier_dossiers');
 
         $donnees = $request->validate([
-            'numero' => ['required', 'string', 'max:20', 'unique:conteneurs,numero'],
+            'numero' => ['required', 'string', 'max:20', Rule::unique('conteneurs', 'numero')->where('dossier_id', $dossier->id)],
             'type' => ['required', Rule::in(['20DV', '40DV', '20HC', '40HC', '20RF', '40RF'])],
             'date_arrivee' => ['nullable', 'date'],
             'numero_plomb' => ['nullable', 'string', 'max:30'],

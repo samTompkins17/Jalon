@@ -34,12 +34,6 @@ class Conteneur extends Model
         ];
     }
 
-    /** Les URL exposent le numéro du conteneur plutôt que son identifiant. */
-    public function getRouteKeyName(): string
-    {
-        return 'numero';
-    }
-
     public function dossier(): BelongsTo
     {
         return $this->belongsTo(Dossier::class);

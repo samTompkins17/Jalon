@@ -6,6 +6,7 @@ use App\Enums\RoleUtilisateur;
 use App\Enums\StatutActivation;
 use App\Models\Agence;
 use App\Models\Client;
+use App\Models\Conteneur;
 use App\Models\Document;
 use App\Models\Dossier;
 use App\Models\Regime;
@@ -66,6 +67,32 @@ class CorrectionsAccesEtCoutsTest extends TestCase
             ->assertRedirect();
 
         $this->assertDatabaseHas('couts', ['dossier_id' => $dossier->id, 'categorie' => 'divers']);
+    }
+
+    public function test_un_numero_de_conteneur_peut_etre_reutilise_dans_un_autre_dossier(): void
+    {
+        [$transitaire, $dossier] = $this->preparer();
+        [, $autreDossier] = $this->preparer();
+
+        Conteneur::create(['dossier_id' => $dossier->id, 'numero' => 'TSTU1234567', 'type' => '40HC']);
+        Conteneur::create(['dossier_id' => $autreDossier->id, 'numero' => 'TSTU1234567', 'type' => '40HC']);
+
+        $this->assertDatabaseCount('conteneurs', 2);
+    }
+
+    public function test_un_transitaire_ne_peut_pas_ouvrir_le_conteneur_d_une_autre_agence(): void
+    {
+        [$transitaire] = $this->preparer();
+        [$autreTransitaire, $autreDossier] = $this->preparer();
+        $conteneur = Conteneur::create([
+            'dossier_id' => $autreDossier->id,
+            'numero' => 'TSTU7654321',
+            'type' => '40HC',
+        ]);
+
+        $this->actingAs($transitaire)
+            ->get(route('conteneurs.show', $conteneur->id))
+            ->assertNotFound();
     }
 
     /** @return array{0: User, 1: Dossier, 2: User} */
