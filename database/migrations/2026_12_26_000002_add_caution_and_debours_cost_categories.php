@@ -15,6 +15,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        \Illuminate\Support\Facades\DB::table('couts')->whereIn('categorie', ['caution', 'debours'])->update(['categorie' => 'divers']);
         Schema::table('couts', function (Blueprint $table) {
             $table->enum('categorie', ['transit', 'douane', 'manutention', 'transport', 'divers'])->default('divers')->change();
         });

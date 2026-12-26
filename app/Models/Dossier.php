@@ -144,7 +144,9 @@ class Dossier extends Model
 
     public function getMargeReelleAfficheeAttribute(): string
     {
-        return $this->factures()->exists() || $this->couts()->exists() ? 'réelle' : 'estimée';
+        return $this->factures()->exists() || $this->couts()->where('categorie', '!=', 'caution')->exists()
+            ? 'réelle'
+            : 'estimée';
     }
 
     // --------------------------------------------------------------------- État
