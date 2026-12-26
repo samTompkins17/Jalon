@@ -25,7 +25,7 @@
 <div class="mt-4">
     @foreach ($facture->lignes as $ligne)
         <div class="ligne-info">
-            <span class="cle">{{ $ligne->designation }}</span>
+            <span class="cle">{{ $ligne->designation }} (TVA {{ rtrim(rtrim(number_format((float) $ligne->tva_taux, 2, ',', ''), '0'), ',') }} %)</span>
             <span class="valeur">{{ \App\Support\Format::nombre($ligne->montant) }} <span class="text-muted">FCFA</span></span>
         </div>
     @endforeach
@@ -45,7 +45,7 @@
     @endif
 
     <div class="ligne-info">
-        <span class="cle">TVA ({{ rtrim(rtrim(number_format((float) $facture->tva_taux, 2, ',', ''), '0'), ',') }} %)</span>
+        <span class="cle">TVA</span>
         <span class="valeur">{{ \App\Support\Format::nombre($facture->tva_montant) }} <span class="text-muted">FCFA</span></span>
     </div>
 
