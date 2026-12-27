@@ -191,6 +191,9 @@ class User extends Authenticatable
     /** Permission effective (explicite ou héritée du rôle). */
     public function permission(string $cle): bool
     {
+        if ($this->est_transitaire_solo && $cle === 'facturer') {
+        return true;
+    }
         $permissions = $this->permissions ?? self::permissionsParRole($this->role);
 
         return (bool) ($permissions[$cle] ?? false);
@@ -205,4 +208,5 @@ class User extends Authenticatable
     {
         return $this->role->label();
     }
+
 }
