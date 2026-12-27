@@ -12,7 +12,7 @@
             nom="email"
             label="E-mail"
             type="email"
-            placeholder="nom@agence-lome.tg"
+            placeholder="nom_agence@example.com"
             requis
             autocomplete="username"
             autofocus

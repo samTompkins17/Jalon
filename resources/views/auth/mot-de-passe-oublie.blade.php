@@ -1,6 +1,6 @@
 @extends('layouts.auth')
 
-@section('titre', 'Mot de passe oublié')
+@section('titre', 'Mot de passe oublié ')
 
 @section('contenu')
     <h1 class="auth-titre" style="font-size: clamp(30px, 4.2vw, 44px)">Mot de passe oublié ?</h1>
@@ -15,14 +15,14 @@
             nom="email"
             label="E-mail"
             type="email"
-            placeholder="nom@agence-lome.tg"
+            placeholder="nom_agence@example.com"
             autocomplete="username"
             requis
             autofocus
         />
 
         <div class="mt-8">
-            <x-bouton type="submit" bloc>Envoyer le lien</x-bouton>
+            <x-bouton type="submit" bloc>Recupérer mon compte</x-bouton></x-bouton>
         </div>
     </form>
 
