@@ -40,52 +40,50 @@ class RegimeSeeder extends Seeder
 
         $documentsParRegime = [
             'C100' => [
-                'Facture commerciale',
-                'Certificat d\'origine',
-                'Liste de colisage',
-                'Connaissement (B/L)',
-                'Déclaration d\'importation',
-                'Attestation ECTN / BESC',
+                ['libelle' => 'Facture commerciale', 'obligatoire' => true],
+                ['libelle' => 'Certificat d\'origine', 'obligatoire' => false],
+                ['libelle' => 'Liste de colisage', 'obligatoire' => true],
+                ['libelle' => 'Connaissement (B/L)', 'obligatoire' => true],
+                ['libelle' => 'Déclaration d\'importation', 'obligatoire' => false],
+                ['libelle' => 'Attestation ECTN / BESC', 'obligatoire' => true],
             ],
             'T1' => [
-                'Facture commerciale',
-                'Certificat d\'origine',
-                'Liste de colisage',
-                'Connaissement (B/L)',
-                'Déclaration de transit',
-                'Attestation ECTN / BESC',
+                ['libelle' => 'Facture commerciale', 'obligatoire' => true],
+                ['libelle' => 'Certificat d\'origine', 'obligatoire' => false],
+                ['libelle' => 'Liste de colisage', 'obligatoire' => true],
+                ['libelle' => 'Connaissement (B/L)', 'obligatoire' => true],
+                ['libelle' => 'Déclaration de transit', 'obligatoire' => true],
+                ['libelle' => 'Attestation ECTN / BESC', 'obligatoire' => true],
             ],
             'RX' => [
-                'Facture commerciale',
-                'Certificat d\'origine',
-                'Liste de colisage',
-                'Connaissement (B/L)',
-                'Déclaration de réexportation',
+                ['libelle' => 'Facture commerciale', 'obligatoire' => true],
+                ['libelle' => 'Certificat d\'origine', 'obligatoire' => false],
+                ['libelle' => 'Liste de colisage', 'obligatoire' => true],
+                ['libelle' => 'Connaissement (B/L)', 'obligatoire' => true],
+                ['libelle' => 'Déclaration de réexportation', 'obligatoire' => true],
+                ['libelle' => 'Attestation ECTN / BESC', 'obligatoire' => false],
             ],
             'EN' => [
-                'Facture commerciale',
-                'Certificat d\'origine',
-                'Liste de colisage',
-                'Connaissement (B/L)',
-                'Déclaration de mise en entrepôt',
-                'Attestation ECTN / BESC',
+                ['libelle' => 'Facture commerciale', 'obligatoire' => true],
+                ['libelle' => 'Certificat d\'origine', 'obligatoire' => false],
+                ['libelle' => 'Liste de colisage', 'obligatoire' => true],
+                ['libelle' => 'Connaissement (B/L)', 'obligatoire' => true],
+                ['libelle' => 'Déclaration de mise en entrepôt', 'obligatoire' => true],
+                ['libelle' => 'Attestation ECTN / BESC', 'obligatoire' => true],
             ],
         ];
 
         foreach ($regimes as $donnees) {
             $regime = Regime::firstOrCreate(['code' => $donnees['code']], $donnees);
 
-            // Les bases existantes avaient les mêmes pièces obligatoires partout.
-            // Réinitialiser avant d'appliquer la liste propre à chaque regime.
-            $documentsObligatoires = $documentsParRegime[$regime->code];
-            DocumentRequisRegime::where('regime_id', $regime->id)
-                ->update(['obligatoire' => false]);
-
-            foreach ($documentsObligatoires as $index => $libelle) {
-                DocumentRequisRegime::updateOrCreate(
-                    ['regime_id' => $regime->id, 'libelle' => $libelle],
-                    ['obligatoire' => true, 'ordre' => $index + 1]
-                );
+            $aDejaUneListe = DocumentRequisRegime::where('regime_id', $regime->id)->exists();
+            if ($regime->wasRecentlyCreated || ! $aDejaUneListe) {
+                foreach ($documentsParRegime[$regime->code] as $index => $document) {
+                    DocumentRequisRegime::firstOrCreate(
+                        ['regime_id' => $regime->id, 'libelle' => $document['libelle']],
+                        ['obligatoire' => $document['obligatoire'], 'ordre' => $index + 1]
+                    );
+                }
             }
 
             // Délai de franchise par ligne maritime (4 jours par défaut, comme la maquette).

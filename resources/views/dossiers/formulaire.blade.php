@@ -2,6 +2,7 @@
 
 @php
     $modification = $dossier !== null;
+    $aucunRegimeActif = ! $modification && $regimes->isEmpty();
 @endphp
 
 @section('titre', $modification ? 'Modifier le dossier '.$dossier->reference : 'Nouveau dossier')
@@ -29,6 +30,12 @@
 @endsection
 
 @section('contenu')
+    @if ($aucunRegimeActif)
+        <div class="bandeau bandeau--info mb-5" role="status">
+            Aucun régime douanier actif. Activez un régime dans les paramètres avant de créer un dossier.
+        </div>
+    @endif
+
     <form method="POST"
           action="{{ $modification ? route('dossiers.update', $dossier) : route('dossiers.store') }}"
           class="grid gap-5 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
@@ -46,7 +53,7 @@
                         @endforeach
                     </x-champ-select>
 
-                    <x-champ-select nom="regime_id" label="Régime douanier" requis placeholder="Choisir un régime" id="regime_id">
+                    <x-champ-select nom="regime_id" label="Régime douanier" requis placeholder="Choisir un régime" id="regime_id" :disabled="$aucunRegimeActif">
                         @foreach ($regimes as $regime)
                             <option value="{{ $regime->id }}" @selected((string) old('regime_id', $dossier?->regime_id) === (string) $regime->id)>{{ $regime->nom }} ({{ $regime->code }})</option>
                         @endforeach
@@ -85,11 +92,11 @@
                 </div>
 
                 <div class="mt-4 flex flex-wrap items-center gap-3 border-t pt-5" style="border-color: var(--c-line-soft)">
-                    <x-bouton type="submit" name="brouillon" value="0">
+                    <x-bouton type="submit" name="brouillon" value="0" :disabled="$aucunRegimeActif">
                         {{ $modification ? 'Enregistrer les modifications' : 'Créer le dossier' }}
                     </x-bouton>
 
-                    <x-bouton type="submit" name="brouillon" value="1" variante="contour">
+                    <x-bouton type="submit" name="brouillon" value="1" variante="contour" :disabled="$aucunRegimeActif">
                         Enregistrer en brouillon
                     </x-bouton>
                 </div>
@@ -103,8 +110,7 @@
                 <div class="bandeau bandeau--info mt-4">
                     <x-icone nom="info" :taille="16" />
                     <span>
-                        Les documents complémentaires (ECTN/BESC, certificat d'origine) pourront être ajoutés
-                        au jalon 2, depuis la fiche du dossier.
+                        Les pièces facultatives peuvent être ajoutées depuis la fiche du dossier. La liste varie selon le régime choisi.
                     </span>
                 </div>
             </x-carte>
@@ -145,18 +151,22 @@
                     return;
                 }
 
-                liste.forEach((libelle) => {
+                liste.forEach((piece) => {
                     const ligne = document.createElement('div');
                     ligne.className = 'ligne-info';
-                    ligne.innerHTML = `
-                        <div class="flex items-center gap-3">
-                            <span style="display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--c-brand);color:#fff;flex:none">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-                            </span>
-                            <span class="titre" style="font-size:13px">${libelle}</span>
-                        </div>
-                        <span class="badge badge--petit">À fournir</span>
-                    `;
+                    const libelle = document.createElement('span');
+                    libelle.className = 'titre';
+                    libelle.style.fontSize = '13px';
+                    libelle.textContent = piece.libelle;
+
+                    const statut = document.createElement('span');
+                    statut.className = 'badge badge--petit';
+                    statut.textContent = piece.obligatoire ? 'Obligatoire' : 'Facultatif';
+
+                    const contenu = document.createElement('div');
+                    contenu.className = 'flex items-center gap-3';
+                    contenu.append(libelle);
+                    ligne.append(contenu, statut);
                     zone.appendChild(ligne);
                 });
             }

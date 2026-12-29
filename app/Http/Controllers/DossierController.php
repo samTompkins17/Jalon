@@ -110,7 +110,10 @@ class DossierController extends Controller
             'clients' => Client::where('agence_id', $agence->id)->orderBy('nom')->get(),
             'regimes' => $regimes,
             'documentsParRegime' => $regimes->mapWithKeys(fn (Regime $regime) => [
-                $regime->id => $regime->documentsRequis->pluck('libelle')->all(),
+                $regime->id => $regime->documentsRequis->map(fn ($document) => [
+                    'libelle' => $document->libelle,
+                    'obligatoire' => $document->obligatoire,
+                ])->all(),
             ]),
             'reference' => (new ReferenceService)->apercu($agence, 'dossier'),
             'codeSuivi' => (new ReferenceService)->codeSuivi(),
@@ -123,6 +126,12 @@ class DossierController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $this->autoriser($request, 'creer_dossiers');
+
+        if (! Regime::where('actif', true)->exists()) {
+            throw ValidationException::withMessages([
+                'regime_id' => 'Aucun régime douanier actif. Activez un régime avant de créer un dossier.',
+            ]);
+        }
 
         $donnees = $this->valider($request);
 
@@ -213,7 +222,10 @@ class DossierController extends Controller
             'clients' => Client::where('agence_id', $dossier->agence_id)->orderBy('nom')->get(),
             'regimes' => $regimes,
             'documentsParRegime' => $regimes->mapWithKeys(fn (Regime $regime) => [
-                $regime->id => $regime->documentsRequis->pluck('libelle')->all(),
+                $regime->id => $regime->documentsRequis->map(fn ($document) => [
+                    'libelle' => $document->libelle,
+                    'obligatoire' => $document->obligatoire,
+                ])->all(),
             ]),
             'reference' => $dossier->reference,
             'codeSuivi' => $dossier->code_suivi,
