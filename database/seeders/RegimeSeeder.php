@@ -38,20 +38,51 @@ class RegimeSeeder extends Seeder
             ],
         ];
 
-        $documentsParDefaut = [
-            'Facture commerciale',
-            'Certificat d\'origine',
-            'Liste de colisage',
-            'Connaissement (B/L)',
-            'Déclaration d\'importation',
-            'Attestation ECTN / BESC',
+        $documentsParRegime = [
+            'C100' => [
+                'Facture commerciale',
+                'Certificat d\'origine',
+                'Liste de colisage',
+                'Connaissement (B/L)',
+                'Déclaration d\'importation',
+                'Attestation ECTN / BESC',
+            ],
+            'T1' => [
+                'Facture commerciale',
+                'Certificat d\'origine',
+                'Liste de colisage',
+                'Connaissement (B/L)',
+                'Déclaration de transit',
+                'Attestation ECTN / BESC',
+            ],
+            'RX' => [
+                'Facture commerciale',
+                'Certificat d\'origine',
+                'Liste de colisage',
+                'Connaissement (B/L)',
+                'Déclaration de réexportation',
+            ],
+            'EN' => [
+                'Facture commerciale',
+                'Certificat d\'origine',
+                'Liste de colisage',
+                'Connaissement (B/L)',
+                'Déclaration de mise en entrepôt',
+                'Attestation ECTN / BESC',
+            ],
         ];
 
         foreach ($regimes as $donnees) {
             $regime = Regime::firstOrCreate(['code' => $donnees['code']], $donnees);
 
-            foreach ($documentsParDefaut as $index => $libelle) {
-                DocumentRequisRegime::firstOrCreate(
+            // Les bases existantes avaient les mêmes pièces obligatoires partout.
+            // Réinitialiser avant d'appliquer la liste propre à chaque regime.
+            $documentsObligatoires = $documentsParRegime[$regime->code];
+            DocumentRequisRegime::where('regime_id', $regime->id)
+                ->update(['obligatoire' => false]);
+
+            foreach ($documentsObligatoires as $index => $libelle) {
+                DocumentRequisRegime::updateOrCreate(
                     ['regime_id' => $regime->id, 'libelle' => $libelle],
                     ['obligatoire' => true, 'ordre' => $index + 1]
                 );

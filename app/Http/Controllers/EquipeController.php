@@ -23,7 +23,7 @@ class EquipeController extends Controller
 
         // Un transitaire solo consulte la page, la gestion reste réservée aux agences.
         abort_unless(
-            $utilisateur->permission('gerer_equipe') || $utilisateur->est_transitaire_solo,
+            $utilisateur->permission('gerer_equipe'),
             403,
             "Accès réservé aux administrateurs de l'agence."
         );

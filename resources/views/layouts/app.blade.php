@@ -39,7 +39,7 @@
         $liensGestion = [
             ['nom' => 'Clients', 'route' => 'clients.index', 'motif' => 'clients.*', 'icone' => 'clients', 'roles' => ['administrateur', 'transitaire']],
             ['nom' => 'Facturation', 'route' => 'facturation.index', 'motif' => 'facturation.*', 'icone' => 'facturation', 'roles' => ['administrateur', 'comptable'], 'solo' => true],
-            ['nom' => 'Équipe', 'route' => 'equipe.index', 'motif' => 'equipe.*', 'icone' => 'equipe', 'roles' => ['administrateur'], 'solo' => true],
+            ['nom' => 'Équipe', 'route' => 'equipe.index', 'motif' => 'equipe.*', 'icone' => 'equipe', 'roles' => ['administrateur']],
             ['nom' => 'Exports & Rapports', 'route' => 'exports.index', 'motif' => 'exports.*', 'icone' => 'exports', 'roles' => ['administrateur', 'comptable']],
             ['nom' => 'Paramètres', 'route' => 'parametres.index', 'motif' => 'parametres.*', 'icone' => 'parametres', 'roles' => ['administrateur'], 'solo' => true],
         ];
