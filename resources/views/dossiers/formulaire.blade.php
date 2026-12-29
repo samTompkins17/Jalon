@@ -58,7 +58,13 @@
                                style="color: var(--c-brand); font-weight: 600; background: var(--c-surface-2);">
                     </div>
 
-                    <x-champ nom="ligne_maritime" label="Ligne maritime" :valeur="$dossier?->ligne_maritime" placeholder="Ex. MSC, Maersk, CMA CGM" requis />
+                    <x-champ nom="ligne_maritime" label="Ligne maritime" :valeur="$dossier?->ligne_maritime" placeholder="Ex. MSC, Maersk, CMA CGM" list="lignes-maritimes-suggestions" requis />
+                    <datalist id="lignes-maritimes-suggestions">
+                        <option value="MSC"></option>
+                        <option value="Maersk"></option>
+                        <option value="CMA CGM"></option>
+                        <option value="Hapag-Lloyd"></option>
+                    </datalist>
 
                     <x-champ nom="numero_bl" label="N° de connaissance (B/L)" :valeur="$dossier?->numero_bl" placeholder="Ex. MEDULOM920145" />
 
